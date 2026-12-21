@@ -75,7 +75,10 @@
               "public/nexl/site/codemirror/merge.js",
               "public/nexl/site/codemirror/diff_match_patch.js"
             ],
-            "outputPath": "../site/nexl/site",
+            "outputPath": {
+              "base": "../site/nexl/site",
+              "browser": ""
+            },
             "baseHref": "/nexl/site/"
           },
           "configurations": {
