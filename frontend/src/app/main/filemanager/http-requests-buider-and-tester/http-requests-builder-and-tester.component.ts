@@ -20,7 +20,7 @@ import {jqxSplitterComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxsp
 import {jqxListBoxComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxlistbox";
 import {AppearanceService} from "../../services/appearance.service";
 import {UtilsService} from "../../services/utils.service";
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 const EXPRESSION_SPLITTER_DEF_VALUE = [
   {size: '55%', min: 400, collapsible: false},

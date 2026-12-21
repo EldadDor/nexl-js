@@ -62,6 +62,7 @@
             ]
             ,
             "scripts": [
+              "node_modules/jqwidgets-scripts/jqwidgets/jqx-all.js",
               "public/nexl/site/ace/ace.js",
               "../backend/common/ui-constants.js",
               "../backend/common/conf-constants.js",
@@ -87,7 +88,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "3MB",
-                  "maximumError": "5MB"
+                  "maximumError": "6MB"
                 },
                 {
                   "type": "anyComponentStyle",

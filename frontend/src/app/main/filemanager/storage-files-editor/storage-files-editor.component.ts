@@ -3,7 +3,7 @@ import {jqxTabsComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxtabs";
 import {HttpRequestService} from "../../services/http.requests.service";
 import {GlobalComponentsService} from "../../services/global-components.service";
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {CONFIRM_FILE_SAVE, LocalStorageService} from "../../services/localstorage.service";
 import {TabStateService} from "../../services/tab-state.service";
 import {UtilsService} from "../../services/utils.service";

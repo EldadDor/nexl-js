@@ -2,7 +2,7 @@ import {AfterViewInit, Component, EventEmitter, OnInit, Output, ViewChild, ViewE
 import {jqxWindowComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxwindow";
 import {jqxGridComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxgrid";
 import {ARGS_WINDOW, LocalStorageService} from "../../../services/localstorage.service";
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {MESSAGE_TYPE, MessageService} from "../../../services/message.service";
 
 @Component({standalone: false, 

@@ -12,6 +12,8 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "strict": false,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
