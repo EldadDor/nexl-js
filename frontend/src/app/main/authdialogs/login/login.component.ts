@@ -108,7 +108,12 @@ export class LoginComponent {
     }
   }
 
-  onClose() {
+  onClose(event) {
+    // inputs inside the window raise their own "close" event, which bubbles up to the window
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     this.username = '';
     this.password = '';
   }

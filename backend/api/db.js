@@ -1,7 +1,7 @@
 'use strict';
 
 const path = require('path');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 const confMgmt = require('./conf-mgmt');
 
 let _db = null;
@@ -20,11 +20,11 @@ function getDb() {
 
   const dbPath = path.join(confMgmt.getNexlAppDataDir(), 'nexl-data.db');
 
-  _db = new Database(dbPath);
+  _db = new DatabaseSync(dbPath);
 
   // WAL gives better concurrent read performance; foreign keys for integrity
-  _db.pragma('journal_mode = WAL');
-  _db.pragma('foreign_keys = ON');
+  _db.exec('PRAGMA journal_mode = WAL');
+  _db.exec('PRAGMA foreign_keys = ON');
 
   migrate(_db);
 

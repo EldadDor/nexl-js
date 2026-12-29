@@ -74,6 +74,7 @@ import {WebhooksComponent} from "./settingsdialogs/webhooks/webhooks.component";
 import {WebhookComponent} from "./misc/webhook/webhook.component";
 import {QuickStartComponent} from "./settingsdialogs/quickstart/quickstart.component";
 import {HttpRequestsComponent} from "./misc/httprequests/httprequests";
+import {ServiceSearchComponent} from "./tools/service-search/service-search.component";
 
 
 @NgModule({
@@ -113,7 +114,8 @@ import {HttpRequestsComponent} from "./misc/httprequests/httprequests";
     DiffsComponent,
     HttpRequestsComponent,
     VersionHistoryComponent,
-    TabSwitcherComponent
+    TabSwitcherComponent,
+    ServiceSearchComponent
   ],
 
   imports: [

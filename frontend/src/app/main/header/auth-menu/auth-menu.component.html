@@ -1,55 +1,39 @@
-<div class="item theme-toggle" (click)="toggleTheme()" [title]="currentTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
+<button type="button" class="item theme-toggle" (click)="toggleTheme()"
+        [title]="currentTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
   <span class="theme-icon">{{ currentTheme === 'dark' ? '☀' : '🌙' }}</span>
-</div>
+</button>
 
-<div class="item" [style.display]="isLoginVisible ? '' : 'none'">
-  <jqxTooltip [position]="'bottom-left'" [content]="'Register a new nexl user or reset password'" [autoHideDelay]="999999999">
-    <jqxButton [height]='32'
-               [width]='150'
-               (click)='openRegisterWindow()'
-               [textImageRelation]='"imageBeforeText"'
-               [textPosition]='"left"'
-               [imgSrc]='"./nexl/site/icons/add-user.png"'
-    >
-      Register/Reset
-    </jqxButton>
-  </jqxTooltip>
-</div>
+@if (isLoggedIn === false) {
+  <div class="item signed-out" role="status">
+    <span class="dot"></span>
+    Not signed in
+  </div>
+  <button type="button" class="item link-button" title="Register a new nexl user or reset password"
+          (click)="openRegisterWindow()">
+    Register / Reset
+  </button>
+  <button type="button" class="item sign-in" (click)="openLoginWindow()">Sign in</button>
+} @else if (isLoggedIn) {
+  <div class="item account">
+    <button type="button" class="user-chip" aria-haspopup="menu" [attr.aria-expanded]="isMenuOpen"
+            (click)="isMenuOpen = !isMenuOpen">
+      <span class="avatar">{{ username.charAt(0).toUpperCase() }}<span class="online"></span></span>
+      <span class="identity">
+        <span class="username">{{ username }}</span>
+        <span class="role">{{ isAdmin ? 'Administrator' : 'Signed in' }}</span>
+      </span>
+      <span class="chevron">▾</span>
+    </button>
 
-<div class="item" [style.display]="isLoginVisible ? '' : 'none'">
-  <jqxButton [width]='150'
-             [height]='32'
-             (click)='openLoginWindow()'
-             [textImageRelation]='"imageBeforeText"'
-             [textPosition]='"left"'
-             [imgSrc]='"./nexl/site/icons/login.png"'
-    >
-      login
-    </jqxButton>
-</div>
-
-<div class="item" [style.display]="isLoginVisible ? 'none' : ''">
-  <jqxMenu #authMenuRef [height]="31" [showTopLevelArrows]="true">
-    <ul>
-      <li id="menu-direction">
-        <span>
-          <img src='./nexl/site/icons/crown.png' [style.display]="isAdmin === true ? 'inline' : 'none'"
-               class="user-or-admin-icon"/>
-          <img src='./nexl/site/icons/user.png' [style.display]="!isAdmin === true ? 'inline' : 'none'"
-               class="user-or-admin-icon"/>
-          <span class="username">Hello, {{ username }}</span>
-        </span>
-        <ul style="width:170px;">
-          <li (click)="openChangePasswordWindow()">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/reset-password.png'/><span>Change password</span>
-          </li>
-          <li (click)="logout()">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/logout.png'/><span>Logout</span>
-          </li>
-        </ul>
-      </li>
-    </ul>
-  </jqxMenu>
-</div>
+    @if (isMenuOpen) {
+      <div class="account-menu" role="menu">
+        <button type="button" role="menuitem" (click)="openChangePasswordWindow()">
+          <img src="./nexl/site/icons/reset-password.png" alt="">Change password
+        </button>
+        <button type="button" role="menuitem" (click)="logout()">
+          <img src="./nexl/site/icons/logout.png" alt="">Sign out
+        </button>
+      </div>
+    }
+  </div>
+}

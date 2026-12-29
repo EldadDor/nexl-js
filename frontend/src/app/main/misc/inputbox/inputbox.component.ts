@@ -31,7 +31,12 @@ export class InputBoxComponent implements OnInit {
     this.input.focus();
   }
 
-  onClose() {
+  onClose(event) {
+    // the input inside the window raises its own "close" event, which bubbles up to the window
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     if (this.isValueSet) {
       this.callback(this.input.val());
     } else {

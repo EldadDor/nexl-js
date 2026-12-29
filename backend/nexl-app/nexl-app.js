@@ -76,8 +76,8 @@ function create(interceptors) {
 		saveUninitialized: false
 	}));
 
-	nexlApp.use(bodyParser.json());
-	nexlApp.use(bodyParser.urlencoded({extended: false}));
+	nexlApp.use(bodyParser.json({limit: '50mb'}));
+	nexlApp.use(bodyParser.urlencoded({extended: false, limit: '50mb'}));
 	// express 5 leaves req.body undefined when the request has no parsable body
 	nexlApp.use((req, res, next) => {
 		if (req.body === undefined) {
