@@ -74,33 +74,11 @@ import {WebhooksComponent} from "./settingsdialogs/webhooks/webhooks.component";
 import {WebhookComponent} from "./misc/webhook/webhook.component";
 import {QuickStartComponent} from "./settingsdialogs/quickstart/quickstart.component";
 import {HttpRequestsComponent} from "./misc/httprequests/httprequests";
+import {ServiceSearchComponent} from "./tools/service-search/service-search.component";
 
 
 @NgModule({
   declarations: [
-    jqxMenuComponent,
-    jqxNavigationBarComponent,
-    jqxTreeComponent,
-    jqxExpanderComponent,
-    jqxTabsComponent,
-    jqxSplitterComponent,
-    jqxComboBoxComponent,
-    jqxButtonComponent,
-    jqxTooltipComponent,
-    jqxWindowComponent,
-    jqxGridComponent,
-    jqxRibbonComponent,
-    jqxLoaderComponent,
-    jqxInputComponent,
-    jqxDropDownListComponent,
-    jqxNumberInputComponent,
-    jqxValidatorComponent,
-    jqxCheckBoxComponent,
-    jqxPasswordInputComponent,
-    jqxListBoxComponent,
-    jqxPanelComponent,
-    jqxToggleButtonComponent,
-
     HeaderComponent,
     NexlLogoComponent,
     MainMenuComponent,
@@ -136,13 +114,36 @@ import {HttpRequestsComponent} from "./misc/httprequests/httprequests";
     DiffsComponent,
     HttpRequestsComponent,
     VersionHistoryComponent,
-    TabSwitcherComponent
+    TabSwitcherComponent,
+    ServiceSearchComponent
   ],
 
   imports: [
     HttpClientModule,
     BrowserModule,
-    FormsModule
+    FormsModule,
+    jqxMenuComponent,
+    jqxNavigationBarComponent,
+    jqxTreeComponent,
+    jqxExpanderComponent,
+    jqxTabsComponent,
+    jqxSplitterComponent,
+    jqxComboBoxComponent,
+    jqxButtonComponent,
+    jqxTooltipComponent,
+    jqxWindowComponent,
+    jqxGridComponent,
+    jqxRibbonComponent,
+    jqxLoaderComponent,
+    jqxInputComponent,
+    jqxDropDownListComponent,
+    jqxNumberInputComponent,
+    jqxValidatorComponent,
+    jqxCheckBoxComponent,
+    jqxPasswordInputComponent,
+    jqxListBoxComponent,
+    jqxPanelComponent,
+    jqxToggleButtonComponent
   ],
 
   providers: [
@@ -161,8 +162,6 @@ import {HttpRequestsComponent} from "./misc/httprequests/httprequests";
       multi: true
     }
   ],
-
-  entryComponents: [],
 
   exports: [
     MainComponent

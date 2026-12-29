@@ -6,7 +6,7 @@ const nexlApp = require('../backend/nexl-app/nexl-app');
 const utils = require('../backend/api/utils');
 
 const interceptors = [
-	favicon(path.join(__dirname, '../frontend/src', 'favicon.ico')),
+	favicon(path.join(__dirname, '../frontend/public', 'favicon.ico')),
 	function (req, res, next) {
 		res.setHeader("Access-Control-Allow-Origin", "http://localhost:4200");
 		res.setHeader("Access-Control-Allow-Credentials", "true");

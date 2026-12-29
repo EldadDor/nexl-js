@@ -8,6 +8,7 @@ const session = require('express-session');
 const util = require('util');
 const figlet = require('figlet');
 const CronJob = require('cron').CronJob;
+const nexlEngine = require('nexl-engine');
 
 const confMgmt = require('../api/conf-mgmt');
 const confConsts = require('../common/conf-constants');
@@ -55,6 +56,8 @@ function printWelcomeMessage() {
 
 function create(interceptors) {
 	nexlApp = express();
+	// express 5 defaults to the simple query parser, keeping the express 4 behavior
+	nexlApp.set('query parser', 'extended');
 
 	( interceptors || [] ).forEach(item => {
 		nexlApp.use(item);
@@ -73,8 +76,15 @@ function create(interceptors) {
 		saveUninitialized: false
 	}));
 
-	nexlApp.use(bodyParser.json());
-	nexlApp.use(bodyParser.urlencoded({extended: false}));
+	nexlApp.use(bodyParser.json({limit: '50mb'}));
+	nexlApp.use(bodyParser.urlencoded({extended: false, limit: '50mb'}));
+	// express 5 leaves req.body undefined when the request has no parsable body
+	nexlApp.use((req, res, next) => {
+		if (req.body === undefined) {
+			req.body = {};
+		}
+		next();
+	});
 	nexlApp.use(cookieParser());
 
 	// auth interceptor
@@ -262,6 +272,7 @@ function start() {
 	return Promise.resolve()
 		.then(confMgmt.createStorageDirIfNeeded)
 		.then(storageUtils.cacheStorageFiles)
+		.then(nexlEngine.init)
 		.then(startHTTPServer)
 		.then(startHTTPSServer)
 		.then(storageUtils.scheduleAutoamticBackup)

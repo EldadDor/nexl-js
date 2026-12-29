@@ -1,9 +1,10 @@
 const FIND_IN_FILES = {};
 FIND_IN_FILES.resolveFindFunction = resolveFindFunction;
 
-if (typeof DI_CONSTANTS === 'undefined') {
-	DI_CONSTANTS = require('./data-interchange-constants.js');
-}
+const DATA_INTERCHANGE_CONSTANTS =
+	(typeof DI_CONSTANTS !== 'undefined')
+		? DI_CONSTANTS
+		: ((typeof module !== 'undefined') ? require('./data-interchange-constants.js') : {});
 
 // --------------------------------------------------------------------------------
 
@@ -39,19 +40,19 @@ function findOccurrencesInFileSimple(data) {
 }
 
 function resolveFindFunction(data) {
-	if (data[DI_CONSTANTS.IS_REGEX]) {
+	if (data[DATA_INTERCHANGE_CONSTANTS.IS_REGEX]) {
 		let flags = 'g';
-		flags += (data[DI_CONSTANTS.MATCH_CASE] ? '' : 'i');
+		flags += (data[DATA_INTERCHANGE_CONSTANTS.MATCH_CASE] ? '' : 'i');
 		return {
 			func: findOccurrencesInFileRegex,
-			regex: new RegExp(data[DI_CONSTANTS.TEXT], flags)
+			regex: new RegExp(data[DATA_INTERCHANGE_CONSTANTS.TEXT], flags)
 		};
 	}
 
 	return {
 		func: findOccurrencesInFileSimple,
-		text: data[DI_CONSTANTS.MATCH_CASE] ? data[DI_CONSTANTS.TEXT] : data[DI_CONSTANTS.TEXT].toLowerCase(),
-		matchCase: data[DI_CONSTANTS.MATCH_CASE]
+		text: data[DATA_INTERCHANGE_CONSTANTS.MATCH_CASE] ? data[DATA_INTERCHANGE_CONSTANTS.TEXT] : data[DATA_INTERCHANGE_CONSTANTS.TEXT].toLowerCase(),
+		matchCase: data[DATA_INTERCHANGE_CONSTANTS.MATCH_CASE]
 	}
 }
 

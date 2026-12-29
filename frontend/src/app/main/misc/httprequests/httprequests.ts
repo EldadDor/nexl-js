@@ -3,12 +3,12 @@ import {jqxWindowComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxwind
 import {jqxButtonComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxbuttons";
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 import {jqxInputComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxinput";
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {UtilsService} from "../../services/utils.service";
 import {jqxNavigationBarComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxnavigationbar';
 
 
-@Component({
+@Component({standalone: false, 
   selector: 'app-httprequests',
   templateUrl: './httprequests.component.html',
   styleUrls: ['./httprequests.component.css']

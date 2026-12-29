@@ -2,7 +2,6 @@ import {AfterViewInit, Component, ElementRef, ViewChild} from '@angular/core';
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 import {GlobalComponentsService} from "../../services/global-components.service";
 import {HttpRequestService} from "../../services/http.requests.service";
-import * as queryString from "querystring";
 import {jqxExpanderComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxexpander";
 import {jqxButtonComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxbuttons";
 import {ArgsComponent} from "./args/args.component";
@@ -21,14 +20,14 @@ import {jqxSplitterComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxsp
 import {jqxListBoxComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxlistbox";
 import {AppearanceService} from "../../services/appearance.service";
 import {UtilsService} from "../../services/utils.service";
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 const EXPRESSION_SPLITTER_DEF_VALUE = [
   {size: '55%', min: 400, collapsible: false},
   {size: '45%', min: 200}
 ];
 
-@Component({
+@Component({standalone: false, 
   selector: '.app-http-requests-builder-and-tester',
   templateUrl: './http-requests-builder-and-tester.component.html',
   styleUrls: ['./http-requests-builder-and-tester.component.css']
@@ -294,7 +293,7 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
       data[key] = currentArgs[key];
     }
 
-    data = queryString.stringify(data);
+    data = new URLSearchParams(data).toString();
     this.globalComponentsService.loader.open();
 
     console.log(data);

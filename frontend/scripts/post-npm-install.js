@@ -1,31 +1,29 @@
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// importing winston's log levels and storing in file in frontend ( unfortunately it's impossible to import that directly )
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-const WINSTON_LOG_LEVELS = './src/app/main/common/winston-log-levels.json';
-
-console.log('-----------------------------------------------------------------------------------------------------------------');
-console.log(`Generating a [${WINSTON_LOG_LEVELS}] file. You must run an [npm i] command on backend before you run this script !`);
-console.log('-----------------------------------------------------------------------------------------------------------------');
-
-const winston = require('winston');
 const fs = require('fs');
+const path = require('path');
 
-fs.writeFileSync(WINSTON_LOG_LEVELS, JSON.stringify(winston.levels, null, 2));
+const wrappersDir = path.join(__dirname, '..', 'node_modules', 'jqwidgets-scripts', 'jqwidgets-ts');
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// copying a licensed version of jqxWidgets to node_modules
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+if (!fs.existsSync(wrappersDir)) {
+  return;
+}
 
-const fse = require('fs-extra');
+for (const fileName of fs.readdirSync(wrappersDir)) {
+  if (!/^angular_jqx.*\.ts$/.test(fileName)) {
+    continue;
+  }
 
-const srcDir = './jqwidgets';
-const destDir = './node_modules/jqwidgets-scripts';
+  const filePath = path.join(wrappersDir, fileName);
+  const source = fs.readFileSync(filePath, 'utf8');
+  let updated = source.replace(/^import ['"]\.\.\/jqwidgets\/[^'"]+['"];?\r?\n/gm, '');
 
-console.log('-----------------------------------------------------------------------------------------------------------------');
-console.log(`Copying a [${srcDir}] licensed version to [${destDir}] directory`);
-console.log('-----------------------------------------------------------------------------------------------------------------');
+  // Wrappers are standalone by default in modern Angular, so ones using ngModel need FormsModule
+  if (updated.includes('[(ngModel)]') && !updated.includes('FormsModule')) {
+    updated = updated
+      .replace(/^(import \{[^}]*\} from '@angular\/forms';)/m, "$1\nimport { FormsModule } from '@angular/forms';")
+      .replace(/^(\s*template: .*\r?\n)/m, '$1    imports: [FormsModule],\n');
+  }
 
-fse.remove(destDir)
-  .then(_ => fse.ensureDir(destDir))
-  .then(_ => fse.copy(srcDir, destDir));
+  if (updated !== source) {
+    fs.writeFileSync(filePath, updated, 'utf8');
+  }
+}

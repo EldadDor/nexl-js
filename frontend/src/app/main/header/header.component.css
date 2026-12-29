@@ -9,6 +9,10 @@
   box-sizing: border-box;
 }
 
+.container:has(.signed-out) {
+  border-bottom: 2px solid var(--color-warning);
+}
+
 .app-nexl-logo {
   flex-shrink: 0;
   display: flex;

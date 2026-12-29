@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 
-@Component({
+@Component({standalone: false, 
   selector: '.app-main-menu',
   templateUrl: './main-menu.component.html',
   styleUrls: ['./main-menu.component.css']
@@ -51,6 +51,7 @@ export class MainMenuComponent implements AfterViewInit {
     this.mainMenu.disable('main-menu-close-all', this.tabsCount < 1);
 
     this.mainMenu.disable('main-menu-search-results', !this.hasReadPermission);
+    this.mainMenu.disable('main-menu-find-service', !this.hasReadPermission);
 
     this.mainMenu.disable('main-menu-arguments', this.tabsCount < 1 || !this.hasReadPermission);
     this.mainMenu.disable('main-menu-evaluate', this.tabsCount < 1 || !this.hasReadPermission);
@@ -133,6 +134,10 @@ export class MainMenuComponent implements AfterViewInit {
 
   openQuickStart() {
     this.messageService.sendMessage(MESSAGE_TYPE.OPEN_QUICK_START);
+  }
+
+  openServiceSearch() {
+    this.messageService.sendMessage(MESSAGE_TYPE.OPEN_SERVICE_SEARCH);
   }
 
   openVersionHistory() {

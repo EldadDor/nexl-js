@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {Subject} from 'rxjs/Subject';
+import {Subject} from 'rxjs';
 
 export enum MESSAGE_TYPE {
   // webhooks
@@ -55,7 +55,8 @@ export enum MESSAGE_TYPE {
   TOGGLE_BOTTOM_PANEL,
   NEXT_TAB,
   PREV_TAB,
-  OPEN_TAB_SWITCHER
+  OPEN_TAB_SWITCHER,
+  OPEN_SERVICE_SEARCH
 }
 
 @Injectable()
@@ -70,7 +71,7 @@ export class MessageService {
   }
 
   clearMessage() {
-    this.subject.next();
+    this.subject.next(undefined);
   }
 
   getMessage(): Observable<any> {

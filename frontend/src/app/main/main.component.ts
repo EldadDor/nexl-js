@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit} from '@angular/core';
 import {AuthService} from "./services/auth.service";
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {MESSAGE_TYPE, MessageService} from "./services/message.service";
 import {HttpRequestService} from "./services/http.requests.service";
 import {GlobalComponentsService} from "./services/global-components.service";
@@ -17,7 +17,7 @@ const F7_KEY = 118;
 const F8_KEY = 119;
 const F9_KEY = 120;
 
-@Component({
+@Component({standalone: false, 
   selector: 'app-main',
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css']

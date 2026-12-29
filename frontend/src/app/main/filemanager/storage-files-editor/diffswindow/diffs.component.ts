@@ -1,9 +1,9 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from "@angular/core";
 import {jqxWindowComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxwindow";
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {DIFFS_WINDOW, LocalStorageService} from "../../../services/localstorage.service";
 
-@Component({
+@Component({standalone: false, 
   selector: 'app-diffs',
   templateUrl: './diffs.component.html',
   styleUrls: ['./diffs.component.css']

@@ -9,7 +9,7 @@ import jqxValidator = jqwidgets.jqxValidator;
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 
 
-@Component({
+@Component({standalone: false, 
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
@@ -108,7 +108,12 @@ export class LoginComponent {
     }
   }
 
-  onClose() {
+  onClose(event) {
+    // inputs inside the window raise their own "close" event, which bubbles up to the window
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
     this.username = '';
     this.password = '';
   }

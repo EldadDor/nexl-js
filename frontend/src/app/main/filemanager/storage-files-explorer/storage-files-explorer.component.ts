@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, ViewChild} from "@angular/core";
 import {jqxMenuComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxmenu';
 import {jqxTreeComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxtree';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 import {jqxExpanderComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxexpander";
 import {GlobalComponentsService} from "../../services/global-components.service";
@@ -13,7 +13,7 @@ import {FileActionsService} from "../../services/file-actions.service";
 const DIR_ICON = UI_CONSTANTS.DIR_ICON;
 const FILE_ICON = UI_CONSTANTS.FILE_ICON;
 
-@Component({
+@Component({standalone: false, 
   selector: '.app-storage-files-explorer',
   templateUrl: './storage-files-explorer.component.html',
   styleUrls: ['./storage-files-explorer.component.css']

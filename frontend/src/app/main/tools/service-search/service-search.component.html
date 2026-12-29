@@ -1,0 +1,95 @@
+<jqxWindow #searchWindow
+           class="first-level-dialog"
+           [autoOpen]="false"
+           [width]="820"
+           [height]="560"
+           [maxWidth]="1600"
+           [maxHeight]="1200"
+           [isModal]="true"
+           [resizable]="true"
+           [showCloseButton]="true"
+           (onOpen)="onOpen()"
+>
+
+  <div>
+    <img src="./nexl/site/icons/find.png" style="position: relative; top: 2px; margin-left: 3px;">
+    <span style="position: relative; top: -1px;margin-left: 1px;">Find services</span>
+  </div>
+
+  <div class="service-search">
+    <div class="filters">
+      <label class="filter-label" for="service-search-name">Name</label>
+      <input #nameInput id="service-search-name" type="text" autocomplete="off" spellcheck="false"
+             placeholder="Start typing service name"
+             [(ngModel)]="name" (ngModelChange)="search()">
+
+      <span class="filter-label">Environment</span>
+      <div class="options">
+        @for (environment of environments; track environment) {
+          <label>
+            <input type="checkbox" [checked]="selectedEnvironments.has(environment)"
+                   (change)="toggle(selectedEnvironments, environment)">
+            {{ environment }}
+          </label>
+        }
+        <span class="separator"></span>
+        @for (group of groups; track group) {
+          <label>
+            <input type="checkbox" [checked]="selectedGroups.has(group)" (change)="toggle(selectedGroups, group)">
+            {{ group }}
+          </label>
+        }
+      </div>
+
+      <label class="filter-label" for="service-search-type">Type</label>
+      <div class="options">
+        <select id="service-search-type" [(ngModel)]="type" (ngModelChange)="search()">
+          <option value="">All types</option>
+          @for (item of types; track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select>
+
+        <label>
+          <input type="checkbox" [(ngModel)]="reactOnly" (ngModelChange)="search()">
+          React apps only
+        </label>
+      </div>
+    </div>
+
+    <div class="status">
+      @if (loading) {
+        Loading...
+      } @else if (error) {
+        <span class="error">{{ error }}</span>
+      } @else {
+        {{ results.length }} of {{ services.length }} services
+      }
+    </div>
+
+    <div class="results">
+      <table>
+        <thead>
+        <tr>
+          <th>Service</th>
+          <th>Display name</th>
+          <th>Type</th>
+          <th>React</th>
+          <th>Deployed to</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (service of results; track service.app) {
+            <tr>
+              <td>{{ service.app }}</td>
+              <td>{{ service.displayName }}</td>
+              <td>{{ service.type }}</td>
+              <td>{{ service.react ? 'yes' : '' }}</td>
+              <td>{{ service.deployments.join(', ') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</jqxWindow>
