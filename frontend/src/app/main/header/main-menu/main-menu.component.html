@@ -1,149 +1,152 @@
-<div class="main-menu">
-  <jqxMenu
-    #mainMenuRef
-    [width]="'100%'"
-    [height]="30"
-    [showTopLevelArrows]="true"
-  >
-    <ul>
-      <!-- ------------------------------------------------------------------------->
-      <!--File menu-->
-      <li>
-        <span>File</span>
-        <ul style="width:235px;">
-          <li (click)="saveFileToStorage()" id="main-menu-save">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/save.png'/>
-            <div class="left">Save</div>
-            <div class="right">Ctrl+S</div>
-          </li>
-          <li (click)="prettifyFile()" id="main-menu-prettify">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/rose.png'/>
-            <div class="left">Prettify file</div>
-            <div class="right">F7</div>
-          </li>
-          <li (click)="findFile()" id="main-menu-find-file">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/find.png'/>
-            <div class="left">Find file</div>
-            <div class="right">Alt+F7</div>
-          </li>
-          <li (click)="findInFiles()" id="main-menu-find-in-files">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/find-in-text.png'/>
-            <div class="left">Find in files</div>
-            <div class="right">Ctrl+Alt+F7</div>
-          </li>
-          <li (click)="closeAllTabs()" id='main-menu-close-all'>
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/close.png'/><span>Close all</span>
-          </li>
-        </ul>
-      </li>
+<nav #menuBar class="main-menu" aria-label="Main menu">
+  <button type="button" class="menu-trigger" #fileTrigger="matMenuTrigger" [matMenuTriggerFor]="fileMenu"
+          (pointerenter)="openOnHover($event, fileTrigger)" (menuOpened)="setActiveMenu(fileTrigger)">File</button>
+  <button type="button" class="menu-trigger" #viewTrigger="matMenuTrigger" [matMenuTriggerFor]="viewMenu"
+          (pointerenter)="openOnHover($event, viewTrigger)" (menuOpened)="setActiveMenu(viewTrigger)">View</button>
+  <button type="button" class="menu-trigger" #httpTrigger="matMenuTrigger" [matMenuTriggerFor]="httpMenu"
+          (pointerenter)="openOnHover($event, httpTrigger)" (menuOpened)="setActiveMenu(httpTrigger)">HTTP request</button>
+  <button type="button" class="menu-trigger" #versionsTrigger="matMenuTrigger" [matMenuTriggerFor]="versionsMenu"
+          (pointerenter)="openOnHover($event, versionsTrigger)" (menuOpened)="setActiveMenu(versionsTrigger)">Versions</button>
+  <button type="button" class="menu-trigger" #toolsTrigger="matMenuTrigger" [matMenuTriggerFor]="toolsMenu"
+          (pointerenter)="openOnHover($event, toolsTrigger)" (menuOpened)="setActiveMenu(toolsTrigger)">Tools</button>
+  <button type="button" class="menu-trigger" #helpTrigger="matMenuTrigger" [matMenuTriggerFor]="helpMenu"
+          (pointerenter)="openOnHover($event, helpTrigger)" (menuOpened)="setActiveMenu(helpTrigger)">Help</button>
+</nav>
 
-      <!-- ------------------------------------------------------------------------->
-      <!--View menu-->
-      <li>
-        <span>View</span>
-        <ul style="width:160px;">
-          <li (click)="this.openAppearanceWindow()" id="main-menu-appearance">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/paint.png'/><span>Appearance</span>
-          </li>
-          <li (click)="this.openPermissionsWindow()" id="main-menu-permissions">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/user-security.png'/><span>Permissions</span>
-          </li>
-          <li (click)="this.openUsersWindow()" id="main-menu-users">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/users.png'/><span>Users</span>
-          </li>
-          <li (click)="this.openSearchResults()" id="main-menu-search-results">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/search-results.png'/><span>Search results</span>
-          </li>
-          <li (click)="this.webhooks()" id="main-menu-webhooks">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/webhook.png'/><span>Webhooks</span>
-          </li>
-          <li (click)="this.openSettingsWindow()" id="main-menu-settings">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/settings.png'/><span>Settings</span>
-          </li>
-        </ul>
-      </li>
+<mat-menu #fileMenu="matMenu" class="nexl-header-menu" aria-label="File" [hasBackdrop]="false">
+  <button mat-menu-item type="button" id="main-menu-save" [disabled]="!hasOpenTabs() || !hasWritePermission()"
+          (click)="saveFileToStorage()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/save.png" width="16" height="16" alt="">
+      Save <span class="menu-shortcut">Ctrl+S</span>
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-prettify" [disabled]="!hasOpenTabs() || !hasWritePermission()"
+          (click)="prettifyFile()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/rose.png" width="16" height="16" alt="">
+      Prettify file <span class="menu-shortcut">F7</span>
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-find-file" [disabled]="!hasReadPermission()" (click)="findFile()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/find.png" width="16" height="16" alt="">
+      Find file <span class="menu-shortcut">Alt+F7</span>
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-find-in-files" [disabled]="!hasReadPermission()" (click)="findInFiles()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/find-in-text.png" width="16" height="16" alt="">
+      Find in files <span class="menu-shortcut">Ctrl+Alt+F7</span>
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-close-all" [disabled]="!hasOpenTabs()" (click)="closeAllTabs()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/close.png" width="16" height="16" alt="">
+      Close all
+    </span>
+  </button>
+</mat-menu>
 
-      <!-- ------------------------------------------------------------------------->
-      <!--Expression menu-->
-      <li>
-        <span>HTTP request</span>
-        <ul style="width:210px;">
-          <li (click)="toggleArgsWindow()" id="main-menu-arguments">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/cmd-line.png'/>
-            <div class="left">Arguments</div>
-            <div class="right">F8</div>
-          </li>
-          <li (click)="evaluateNexlExpression()" id="main-menu-evaluate">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/play.png'/>
-            <div class="left">Test HTTP request</div>
-            <div class="right">F9</div>
-          </li>
-          <li type="separator"></li>
-          <li (click)="toggleBottomPanel()" id="main-menu-toggle-bottom">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/cmd-line.png'/>
-            <div class="left">Toggle HTTP panel</div>
-          </li>
-        </ul>
-      </li>
+<mat-menu #viewMenu="matMenu" class="nexl-header-menu" aria-label="View" [hasBackdrop]="false">
+  <button mat-menu-item type="button" id="main-menu-appearance" (click)="openAppearanceWindow()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/paint.png" width="16" height="16" alt="">
+      Appearance
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-permissions" [disabled]="!isAdmin()" (click)="openPermissionsWindow()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/user-security.png" width="16" height="16" alt="">
+      Permissions
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-users" [disabled]="!isAdmin()" (click)="openUsersWindow()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/users.png" width="16" height="16" alt="">
+      Users
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-search-results" [disabled]="!hasReadPermission()" (click)="openSearchResults()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/search-results.png" width="16" height="16" alt="">
+      Search results
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-webhooks" [disabled]="!isAdmin()" (click)="webhooks()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/webhook.png" width="16" height="16" alt="">
+      Webhooks
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-settings" [disabled]="!isAdmin()" (click)="openSettingsWindow()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/settings.png" width="16" height="16" alt="">
+      Settings
+    </span>
+  </button>
+</mat-menu>
 
-      <!-- ------------------------------------------------------------------------->
-      <!--Versions menu-->
-      <li>
-        <span>Versions</span>
-        <ul style="width:210px;">
-          <li (click)="openVersionHistory()" id="main-menu-version-history">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/make-a-copy.png'/>
-            <div class="left">File history</div>
-          </li>
-        </ul>
-      </li>
+<mat-menu #httpMenu="matMenu" class="nexl-header-menu" aria-label="HTTP request" [hasBackdrop]="false">
+  <button mat-menu-item type="button" id="main-menu-arguments" [disabled]="!hasOpenTabs() || !hasReadPermission()"
+          (click)="toggleArgsWindow()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/cmd-line.png" width="16" height="16" alt="">
+      Arguments <span class="menu-shortcut">F8</span>
+    </span>
+  </button>
+  <button mat-menu-item type="button" id="main-menu-evaluate" [disabled]="!hasOpenTabs() || !hasReadPermission()"
+          (click)="evaluateNexlExpression()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/play.png" width="16" height="16" alt="">
+      Test HTTP request <span class="menu-shortcut">F9</span>
+    </span>
+  </button>
+  <hr class="menu-divider">
+  <button mat-menu-item type="button" id="main-menu-toggle-bottom" (click)="toggleBottomPanel()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/cmd-line.png" width="16" height="16" alt="">
+      Toggle HTTP panel
+    </span>
+  </button>
+</mat-menu>
 
-      <!-- ------------------------------------------------------------------------->
-      <!--Tools menu-->
-      <li>
-        <span>Tools</span>
-        <ul style="width:230px;">
-          <li (click)="openServiceSearch()" id="main-menu-find-service">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/find.png'/><span>Find service</span>
-          </li>
-        </ul>
-      </li>
+<mat-menu #versionsMenu="matMenu" class="nexl-header-menu" aria-label="Versions" [hasBackdrop]="false">
+  <button mat-menu-item type="button" id="main-menu-version-history" [disabled]="!hasOpenTabs() || !isAdmin()"
+          (click)="openVersionHistory()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/make-a-copy.png" width="16" height="16" alt="">
+      File history
+    </span>
+  </button>
+</mat-menu>
 
-      <!-- ------------------------------------------------------------------------->
-      <!--Help menu-->
-      <li>
-        <span>Help</span>
-        <ul style="width:160px;">
-          <li (click)="openQuickStart()">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/rocket.png'/><span>Quick start</span>
-          </li>
-          <li (click)="openNexlDemo()">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/youtube.png'/><span>nexl demo</span>
-          </li>
-          <li (click)="openAboutWindow()">
-            <img style='float: left; margin-right: 5px;'
-                 src='./nexl/site/icons/info.png'/><span>About</span>
-          </li>
-        </ul>
-      </li>
-    </ul>
-  </jqxMenu>
-</div>
+<mat-menu #toolsMenu="matMenu" class="nexl-header-menu" aria-label="Tools" [hasBackdrop]="false">
+  <button mat-menu-item type="button" id="main-menu-find-service" [disabled]="!hasReadPermission()" (click)="openServiceSearch()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/find.png" width="16" height="16" alt="">
+      Find service
+    </span>
+  </button>
+</mat-menu>
+
+<mat-menu #helpMenu="matMenu" class="nexl-header-menu" aria-label="Help" [hasBackdrop]="false">
+  <a mat-menu-item href="https://www.youtube.com/watch?v=_xQOzdXt35E" target="_blank" rel="noopener noreferrer">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/rocket.png" width="16" height="16" alt="">
+      Quick start
+    </span>
+  </a>
+  <button mat-menu-item type="button" (click)="openNexlDemo()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/youtube.png" width="16" height="16" alt="">
+      nexl demo
+    </span>
+  </button>
+  <button mat-menu-item type="button" (click)="openAboutWindow()">
+    <span class="menu-item-content">
+      <img src="./nexl/site/icons/info.png" width="16" height="16" alt="">
+      About
+    </span>
+  </button>
+</mat-menu>

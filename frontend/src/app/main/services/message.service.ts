@@ -7,7 +7,6 @@ export enum MESSAGE_TYPE {
   OPEN_WEBHOOKS_DIALOG, // all webhooks
   EDIT_WEBHOOK,
   WEBHOOK_UPDATED,
-  OPEN_QUICK_START,
 
   OPEN_HTTP_REQUESTS_WINDOW, // on file/dir right click
   SET_TAB_CONTENT,

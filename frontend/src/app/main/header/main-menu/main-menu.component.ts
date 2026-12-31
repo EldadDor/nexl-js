@@ -1,71 +1,79 @@
-import {AfterViewInit, Component, ViewChild} from '@angular/core';
+import {Component, DOCUMENT, ElementRef, inject, signal, viewChild} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {MatMenuModule, MatMenuTrigger} from '@angular/material/menu';
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 
-@Component({standalone: false, 
+@Component({
   selector: '.app-main-menu',
+  imports: [MatMenuModule],
   templateUrl: './main-menu.component.html',
-  styleUrls: ['./main-menu.component.css']
+  styleUrls: ['./main-menu.component.css'],
+  host: {
+    '(document:click)': 'closeOnOutsideClick($event)'
+  }
 })
-export class MainMenuComponent implements AfterViewInit {
-  @ViewChild('mainMenuRef') mainMenu: any;
+export class MainMenuComponent {
+  private readonly document = inject(DOCUMENT);
+  private readonly menuBar = viewChild.required<ElementRef<HTMLElement>>('menuBar');
+  private activeMenu?: MatMenuTrigger;
 
-  tabsCount = 0;
-  hasReadPermission = false;
-  hasWritePermission = false;
-  isAdmin = false;
+  readonly hasOpenTabs = signal(false);
+  readonly hasReadPermission = signal(false);
+  readonly hasWritePermission = signal(false);
+  readonly isAdmin = signal(false);
 
   constructor(private messageService: MessageService) {
-    this.messageService.getMessage().subscribe(message => {
-      this.handleMessages(message);
+    this.messageService.getMessage().pipe(takeUntilDestroyed()).subscribe(message => {
+      switch (message?.type) {
+        case MESSAGE_TYPE.AUTH_CHANGED: {
+          const status = message.data;
+          this.hasReadPermission.set(!!status.hasReadPermission);
+          this.hasWritePermission.set(!!status.hasWritePermission);
+          this.isAdmin.set(!!status.isAdmin);
+          break;
+        }
+        case MESSAGE_TYPE.TABS_COUNT_CHANGED:
+          this.hasOpenTabs.set(message.data > 0);
+          break;
+      }
     });
   }
 
-  handleMessages(message) {
-    switch (message.type) {
-      case MESSAGE_TYPE.AUTH_CHANGED: {
-        const status = message.data;
-        this.mainMenu.disable('main-menu-permissions', !status.isAdmin);
-        this.mainMenu.disable('main-menu-settings', !status.isAdmin);
-        this.mainMenu.disable('main-menu-users', !status.isAdmin);
-        this.mainMenu.disable('main-menu-webhooks', !status.isAdmin);
-        this.hasReadPermission = status.hasReadPermission;
-        this.hasWritePermission = status.hasWritePermission;
-        this.isAdmin = !!status.isAdmin;
-        this.updateSaveMenuItem();
-        return;
-      }
-
-      case MESSAGE_TYPE.TABS_COUNT_CHANGED: {
-        this.tabsCount = message.data;
-        this.updateSaveMenuItem();
-        return;
-      }
+  openOnHover(event: PointerEvent, trigger: MatMenuTrigger) {
+    if (event.pointerType === 'mouse') {
+      trigger.openMenu();
     }
   }
 
-  updateSaveMenuItem() {
-    this.mainMenu.disable('main-menu-find-file', !this.hasReadPermission);
-    this.mainMenu.disable('main-menu-save', this.tabsCount < 1 || !this.hasWritePermission);
-    this.mainMenu.disable('main-menu-prettify', this.tabsCount < 1 || !this.hasWritePermission);
-    this.mainMenu.disable('main-menu-find-in-files', !this.hasReadPermission);
-    this.mainMenu.disable('main-menu-close-all', this.tabsCount < 1);
-
-    this.mainMenu.disable('main-menu-search-results', !this.hasReadPermission);
-    this.mainMenu.disable('main-menu-find-service', !this.hasReadPermission);
-
-    this.mainMenu.disable('main-menu-arguments', this.tabsCount < 1 || !this.hasReadPermission);
-    this.mainMenu.disable('main-menu-evaluate', this.tabsCount < 1 || !this.hasReadPermission);
-
-    this.mainMenu.disable('main-menu-version-history', this.tabsCount < 1 || !this.isAdmin);
+  setActiveMenu(trigger: MatMenuTrigger) {
+    if (this.activeMenu?.menuOpen && this.activeMenu !== trigger) {
+      this.closeWithoutRestoringFocus(this.activeMenu);
+    }
+    this.activeMenu = trigger;
   }
 
-  ngAfterViewInit(): void {
-    this.mainMenu.disable('main-menu-permissions', true);
-    this.mainMenu.disable('main-menu-settings', true);
-    this.mainMenu.disable('main-menu-users', true);
-    this.mainMenu.disable('main-menu-webhooks', true);
-    this.mainMenu.disable('main-menu-prettify', true);
-    this.mainMenu.disable('main-menu-version-history', true);
+  closeOnOutsideClick(event: MouseEvent) {
+    // The menus have no backdrop so neighboring triggers still receive pointer events.
+    const activeMenu = this.activeMenu;
+    const target = event.target;
+    if (!activeMenu?.menuOpen || !(target instanceof Node)) {
+      return;
+    }
+
+    const panel = activeMenu.menu && this.document.getElementById(activeMenu.menu.panelId);
+    if (!this.menuBar().nativeElement.contains(target) && !panel?.contains(target)) {
+      this.closeWithoutRestoringFocus(activeMenu);
+    }
+  }
+
+  private closeWithoutRestoringFocus(trigger: MatMenuTrigger) {
+    const restoreFocus = trigger.restoreFocus;
+    trigger.restoreFocus = false;
+    try {
+      trigger.closeMenu();
+    } finally {
+      trigger.restoreFocus = restoreFocus;
+    }
   }
 
   saveFileToStorage() {
@@ -130,10 +138,6 @@ export class MainMenuComponent implements AfterViewInit {
 
   openNexlDemo() {
     window.open('http://www.nexl-js.com/demo/3.1.0/demo.php', '_blank');
-  }
-
-  openQuickStart() {
-    this.messageService.sendMessage(MESSAGE_TYPE.OPEN_QUICK_START);
   }
 
   openServiceSearch() {

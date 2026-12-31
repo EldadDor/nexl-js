@@ -72,7 +72,6 @@ import {FindInFilesComponent} from "./misc/findinfiles/findinfiles";
 import {SearchResultsComponent} from "./misc/searchresults/searchresults";
 import {WebhooksComponent} from "./settingsdialogs/webhooks/webhooks.component";
 import {WebhookComponent} from "./misc/webhook/webhook.component";
-import {QuickStartComponent} from "./settingsdialogs/quickstart/quickstart.component";
 import {HttpRequestsComponent} from "./misc/httprequests/httprequests";
 import {ServiceSearchComponent} from "./tools/service-search/service-search.component";
 
@@ -81,7 +80,6 @@ import {ServiceSearchComponent} from "./tools/service-search/service-search.comp
   declarations: [
     HeaderComponent,
     NexlLogoComponent,
-    MainMenuComponent,
     AuthMenuComponent,
     ChangePasswordComponent,
     StorageExplorerComponent,
@@ -100,7 +98,6 @@ import {ServiceSearchComponent} from "./tools/service-search/service-search.comp
     WebhookComponent,
     WebhooksComponent,
     AppearanceComponent,
-    QuickStartComponent,
     RegisterComponent,
     InputBoxComponent,
     MessageBoxComponent,
@@ -122,6 +119,7 @@ import {ServiceSearchComponent} from "./tools/service-search/service-search.comp
     HttpClientModule,
     BrowserModule,
     FormsModule,
+    MainMenuComponent,
     jqxMenuComponent,
     jqxNavigationBarComponent,
     jqxTreeComponent,

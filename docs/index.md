@@ -78,7 +78,7 @@ Current stack: Node 22+ (`.nvmrc` 24), Express 5, Angular 22 (zoneless, mostly s
 |---|---|---|
 | FE-F0 | Safety net / manual smoke checklist | 💤 skipped; write the checklist before FE-F2 |
 | FE-F1 | Angular 5 → 22 (fresh workspace and port) | ✅ `8d44780`, `fa06a12`, `afc123f` |
-| FE-F2 | Replace jqWidgets (commercial license): spike PrimeNG vs Angular Material on Tree, Splitter, Window, Grid and Menu, then migrate component by component and remove `jqwidgets-scripts`, jQuery, `frontend/jqwidgets/` and the jqx CSS | ❓ choose the library after the spike |
+| FE-F2 | Replace jqWidgets incrementally with Angular Material where it fits. The main header menus are migrated; explorer context menu, tree, dialogs and tables still use jqWidgets. Evaluate a separate replacement for split panes before removing the legacy dependencies. | 🔶 in progress |
 | FE-F3 | Theme tokens (done: 71 CSS variables, `data-theme`, ThemeService). Remaining: replace global script tags with imports (`backend/common/*.js`, js-beautify, Ace, CodeMirror) | 🔶 |
 | FE-F4 | Integration cleanup: deep links, favicon route, `package.json` files/scripts, remove `node_modules.7z` (ask first), optional CI | ⏳ |
 
