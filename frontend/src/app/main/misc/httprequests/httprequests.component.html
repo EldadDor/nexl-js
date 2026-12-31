@@ -7,7 +7,6 @@
            [isModal]="true"
            [resizable]="false"
            [showCloseButton]="true"
-           (onOpen)="onOpen()"
 >
 
   <div>
@@ -16,8 +15,17 @@
   </div>
 
   <div class="container">
-    <jqxNavigationBar [width]="690" [height]="400" #myNavigationBar [expandMode]="'toggle'">
-    </jqxNavigationBar>
+    <mat-accordion class="request-examples">
+      @for (item of items(); track item) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ item.title }}</mat-panel-title>
+          </mat-expansion-panel-header>
+          <textarea [attr.aria-label]="item.title" title="Add an Authorization header for authenticated requests"
+                    rows="4" readonly [value]="item.example"></textarea>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
 
     <div class="buttons">
       <div class="button">

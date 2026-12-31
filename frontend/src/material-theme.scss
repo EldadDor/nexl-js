@@ -7,7 +7,8 @@
   ));
 }
 
-.nexl-header-menu {
+.nexl-header-menu,
+.nexl-popup-menu {
   @include mat.menu-overrides((
     container-color: var(--color-bg-secondary),
     container-elevation-shadow: var(--shadow-md),
@@ -20,4 +21,14 @@
   ));
 
   border: 1px solid var(--color-border);
+}
+
+.nexl-execution-history {
+  @include mat.list-overrides((
+    active-indicator-color: var(--color-accent-subtle),
+    list-item-label-text-color: var(--color-text-primary),
+    list-item-label-text-font: var(--font-family-base),
+    list-item-label-text-size: var(--font-size-base),
+    list-item-one-line-container-height: 32px,
+  ));
 }

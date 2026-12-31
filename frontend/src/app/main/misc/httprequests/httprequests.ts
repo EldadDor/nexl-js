@@ -1,11 +1,8 @@
-import {Component, ViewChild} from '@angular/core';
+import {Component, signal, ViewChild} from '@angular/core';
 import {jqxWindowComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxwindow";
 import {jqxButtonComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxbuttons";
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
-import {jqxInputComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxinput";
-import $ from 'jquery';
 import {UtilsService} from "../../services/utils.service";
-import {jqxNavigationBarComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxnavigationbar';
 
 
 @Component({standalone: false, 
@@ -14,13 +11,10 @@ import {jqxNavigationBarComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_
   styleUrls: ['./httprequests.component.css']
 })
 export class HttpRequestsComponent {
-  @ViewChild('myNavigationBar') myNavigationBar: jqxNavigationBarComponent;
-
-  @ViewChild('fileName') fileName: jqxInputComponent;
   @ViewChild('window') window: jqxWindowComponent;
   @ViewChild('okButton') okButton: jqxButtonComponent;
 
-  private items = [];
+  readonly items = signal<{title: string; example: string}[]>([]);
 
   constructor(private messageService: MessageService) {
     this.messageService.getMessage().subscribe(
@@ -40,19 +34,7 @@ export class HttpRequestsComponent {
       return;
     }
 
-    this.items.forEach(item => {
-      try {
-        this.myNavigationBar.remove(0);
-        this.myNavigationBar.refresh();
-      } catch (err) {
-      }
-    });
-    this.items = this.makeItems(value);
-    this.makeItems(value).forEach(item => {
-      this.myNavigationBar.add(`<h4>${item.title}</h4>`, `<div style="padding: 10px;"><textarea title="Add a [--header 'Authorization: Basic dXNlcjphYmMxMjM='] for authenticated request" rows="4" cols="92" readonly>${item.example}</textarea></div>`);
-      this.myNavigationBar.refresh();
-    });
-
+    this.items.set(this.makeItems(value));
     this.window.open();
   }
 
@@ -104,14 +86,8 @@ export class HttpRequestsComponent {
     return value.isDir === true ? dirMapping : fileMapping;
   }
 
-  ngOnInit(): void {
-  }
-
-
   initContent = () => {
     this.okButton.createComponent();
   };
 
-  onOpen() {
-  }
 }

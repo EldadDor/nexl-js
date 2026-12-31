@@ -1,0 +1,29 @@
+<div #firstPane class="pane" [id]="firstId()" [inert]="collapsed() && collapseFirst()">
+  <ng-content select="[splitFirst]"/>
+</div>
+
+<div class="gutter">
+  <div class="resize-handle" role="separator"
+       [tabIndex]="collapsed() ? -1 : 0"
+       [attr.aria-label]="'Resize ' + paneLabel() + ' and adjacent pane'"
+       [attr.aria-controls]="firstId()"
+       [attr.aria-orientation]="stacked() ? 'horizontal' : 'vertical'"
+       [attr.aria-valuenow]="firstSize()"
+       [attr.aria-valuemin]="collapsed() ? 0 : lowerLimit()"
+       [attr.aria-valuemax]="collapsed() ? 100 : upperLimit()"
+       [attr.aria-disabled]="collapsed()"
+       (pointerdown)="startResize($event)"
+       (pointermove)="resize($event)"
+       (lostpointercapture)="finishResize($event)"
+       (keydown)="resizeWithKeyboard($event)"></div>
+  <button type="button" class="collapse-button"
+          [attr.aria-controls]="collapseFirst() ? firstId() : secondId()"
+          [attr.aria-expanded]="!collapsed()"
+          [attr.aria-label]="(collapsed() ? 'Show ' : 'Hide ') + paneLabel()"
+          [title]="(collapsed() ? 'Show ' : 'Hide ') + paneLabel()"
+          (click)="toggleCollapsed()"></button>
+</div>
+
+<div #secondPane class="pane" [id]="secondId()" [inert]="collapsed() && !collapseFirst()">
+  <ng-content select="[splitSecond]"/>
+</div>

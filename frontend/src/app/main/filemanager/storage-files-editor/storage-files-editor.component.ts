@@ -1,4 +1,5 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
+import {HttpResponse} from '@angular/common/http';
 import {jqxTabsComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxtabs";
 import {HttpRequestService} from "../../services/http.requests.service";
 import {GlobalComponentsService} from "../../services/global-components.service";
@@ -28,6 +29,10 @@ const RELATIVE_PATH = 'relative-path';
 const IS_CHANGED = 'is-changed';
 const TRUE = true.toString();
 
+function normalizeLineEndings(content: string) {
+  return content.replace(/\r\n?/g, '\n');
+}
+
 @Component({standalone: false, 
   selector: '.app-storage-files-editor',
   templateUrl: './storage-files-editor.component.html',
@@ -44,8 +49,11 @@ export class StorageFilesEditorComponent implements AfterViewInit {
   fontSize: string;
   firstTimeLoad: boolean = true;
   saveTabs2LocalStorageEnabled: boolean = false;
+  private resizePending = false;
+  private readonly savedContents = new Map<string, string>();
 
-  constructor(private http: HttpRequestService, private globalComponentsService: GlobalComponentsService, private messageService: MessageService, private tabStateService: TabStateService) {
+  constructor(private http: HttpRequestService, private globalComponentsService: GlobalComponentsService, private messageService: MessageService,
+              private tabStateService: TabStateService, private filePersistence: FilePersistenceService) {
     this.messageService.getMessage().subscribe(message => {
       this.handleMessages(message);
     });
@@ -179,7 +187,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
       return;
     }
 
-    editor.setValue(tabContentAfter);
+    this.setTabContent(idSeqNr, tabContentAfter);
     editor.gotoLine(cursorPos.row + 1, cursorPos.column);
   }
 
@@ -223,16 +231,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
 
   setTabChanged(idSeqNr: string | number, isChanged: boolean) {
     $('#' + TITLE_ID + idSeqNr).attr(IS_CHANGED, isChanged);
-
-    // sending message to tree
-    this.messageService.sendMessage(MESSAGE_TYPE.TAB_CONTENT_CHANGED, {
-        isChanged: isChanged,
-        relativePath: this.getTabContentAttr(idSeqNr, RELATIVE_PATH),
-        getFileContent: () => {
-          return this.getTabContent(idSeqNr + '')
-        }
-      }
-    );
+    this.notifyTabContentChanged(idSeqNr);
   }
 
   isNewFile(idSeqNr: string | number) {
@@ -241,23 +240,40 @@ export class StorageFilesEditorComponent implements AfterViewInit {
 
   setNewFile(idSeqNr: string | number, isNewFile: boolean) {
     $('#' + TITLE_ID + idSeqNr).attr(ATTR_IS_NEW_FILE, isNewFile);
+    this.notifyTabContentChanged(idSeqNr);
+  }
 
-    // sending message to tree
+  private notifyTabContentChanged(idSeqNr: string | number) {
     this.messageService.sendMessage(MESSAGE_TYPE.TAB_CONTENT_CHANGED, {
-        isNewFile: isNewFile,
-        relativePath: this.getTabContentAttr(idSeqNr, RELATIVE_PATH),
-        getFileContent: () => {
-          return this.getTabContent(idSeqNr + '')
-        }
-      }
-    );
+      isChanged: this.isTabChanged(idSeqNr),
+      isNewFile: this.isNewFile(idSeqNr),
+      relativePath: this.getTabContentAttr(idSeqNr, RELATIVE_PATH),
+      getFileContent: () => this.getTabContent(idSeqNr)
+    });
+  }
+
+  private updateChangeStatus(idSeqNr: string | number) {
+    const savedContent = this.savedContents.get(String(idSeqNr));
+    this.changeFileStatus(idSeqNr, savedContent === undefined || normalizeLineEndings(this.getTabContent(idSeqNr)) !== savedContent);
+  }
+
+  private setSavedContent(idSeqNr: string | number, content: string) {
+    this.savedContents.set(String(idSeqNr), normalizeLineEndings(content));
+    this.updateChangeStatus(idSeqNr);
   }
 
   setTabContent(idSeqNr: string | number, content: string) {
-    ace.edit(TABS_CONTENT + idSeqNr).setValue(content, -1);
+    const editor = ace.edit(TABS_CONTENT + idSeqNr);
+    if (editor.getValue() === content) {
+      return;
+    }
+    // Keep replacements together without merging them with neighboring keystrokes.
+    editor.session.markUndoGroup();
+    editor.setValue(content, -1);
+    editor.session.markUndoGroup();
   }
 
-  getTabContent(idSeqNr: string) {
+  getTabContent(idSeqNr: string | number): string {
     return ace.edit(TABS_CONTENT + idSeqNr).getValue();
   }
 
@@ -338,16 +354,8 @@ export class StorageFilesEditorComponent implements AfterViewInit {
 
   createNewFile(data) {
     const newFile = this.createNewFileInner(data);
-    this.changeFileStatus(newFile.idSeqNr, true);
     this.setNewFile(newFile.idSeqNr, true);
-
-    this.messageService.sendMessage(MESSAGE_TYPE.TAB_CONTENT_CHANGED, {
-      isChanged: true,
-      relativePath: this.getTabContentAttr(newFile.idSeqNr, RELATIVE_PATH),
-      getFileContent: () => {
-        return this.getTabContent(newFile.idSeqNr + '')
-      }
-    });
+    this.updateChangeStatus(newFile.idSeqNr);
   }
 
   closeAllTabs() {
@@ -364,7 +372,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
       });
   }
 
-  changeFileStatus(idSeqNr: any, isChanged: boolean) {
+  changeFileStatus(idSeqNr: string | number, isChanged: boolean) {
     // is already updated ?
     if (this.isTabChanged(idSeqNr) === isChanged) {
       return;
@@ -411,31 +419,31 @@ export class StorageFilesEditorComponent implements AfterViewInit {
   }
 
   openDiffsWindow(content: any, tabInfo: any) {
+    const savedContent = content.body[DI_CONSTANTS.FILE_BODY];
+    const apply = (updatedContent: string) => {
+      this.setTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, content.body[DI_CONSTANTS.FILE_LOAD_TIME]);
+      this.setTabContent(tabInfo.idSeqNr, updatedContent);
+      this.setSavedContent(tabInfo.idSeqNr, savedContent);
+    };
     this.diffsWindow.showDiffs({
       left: this.getTabContent(tabInfo.idSeqNr),
-      right: content.body[DI_CONSTANTS.FILE_BODY],
-
-      onApply: (leftUpdated: string) => {
-        // updating file load time
-        this.setTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, content.body[DI_CONSTANTS.FILE_LOAD_TIME]);
-        // updating tab content
-        this.setTabContent(tabInfo.idSeqNr, leftUpdated);
-      },
-
+      right: savedContent,
+      onApply: apply,
       onApplyAndSave: (leftUpdated: string) => {
-        // updating file load time
-        this.setTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, content.body[DI_CONSTANTS.FILE_LOAD_TIME]);
-        // updating tab content
-        this.setTabContent(tabInfo.idSeqNr, leftUpdated);
-        // resaving
+        apply(leftUpdated);
         this.saveFileToStorageInner(tabInfo.relativePath);
       }
     });
   }
 
-  saveFileToStorageInnerInner(content: any, tabInfo: any) {
+  saveFileToStorageInnerInner(content: any, tabInfo: any, submittedContent: string) {
+    const isStillOpen = document.getElementById(TABS_CONTENT + tabInfo.idSeqNr) !== null;
     // checking content. if it contains file-body, it means save was rejected because because of file was updated on server and here is an updated file content
     if (content.body[DI_CONSTANTS.FILE_BODY] !== undefined) {
+      if (!isStillOpen) {
+        this.globalComponentsService.messageBox.openSimple(ICONS.ERROR, 'File was not saved because it changed on the server.');
+        return;
+      }
       // opening diffs confirm dialog
       this.diffsConfirmBox.open(
         // ON OVERRIDE goes here
@@ -454,18 +462,13 @@ export class StorageFilesEditorComponent implements AfterViewInit {
       return;
     }
 
-    // file was saved successfully
-    // marking this file as [unchanged]
-    this.changeFileStatus(tabInfo.idSeqNr, false);
-
-    // this is not already a new file
-    this.setNewFile(tabInfo.idSeqNr, false);
-
-    // updating file load time
-    this.setTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, content.body[DI_CONSTANTS.FILE_LOAD_TIME]);
-
-    // updating local storage
-    this.saveTabs2LocalStorage();
+    if (isStillOpen) {
+      this.setTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, content.body[DI_CONSTANTS.FILE_LOAD_TIME]);
+      this.setSavedContent(tabInfo.idSeqNr, submittedContent);
+      this.setNewFile(tabInfo.idSeqNr, false);
+      this.saveTabs2LocalStorage();
+    }
+    this.messageService.sendMessage(MESSAGE_TYPE.FILE_SAVED, tabInfo.relativePath);
   }
 
   saveFileToStorageInner(relativePath: string) {
@@ -483,10 +486,9 @@ export class StorageFilesEditorComponent implements AfterViewInit {
     data[DI_CONSTANTS.FILE_LOAD_TIME] = this.getTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME);
 
     this.http.post(data, REST_URLS.STORAGE.URLS.SAVE_FILE_TO_STORAGE, 'json').subscribe(
-      (content: any) => {
+      (response: any) => {
         this.globalComponentsService.loader.close();
-        this.messageService.sendMessage(MESSAGE_TYPE.FILE_SAVED, relativePath);
-        this.saveFileToStorageInnerInner(content, tabInfo);
+        this.saveFileToStorageInnerInner(response, tabInfo, content);
       },
       (err) => {
         this.globalComponentsService.loader.close();
@@ -563,7 +565,12 @@ export class StorageFilesEditorComponent implements AfterViewInit {
   }
 
   resizeAce() {
+    if (this.resizePending) {
+      return;
+    }
+    this.resizePending = true;
     setTimeout(() => {
+      this.resizePending = false;
       // iterating over tabs
       for (let index = 0; index < this.tabs.length(); index++) {
         const id = this.resolveTabAttr(index, 'id');
@@ -631,7 +638,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
               const contentAsJson = content.body;
               this.setTabContentAttr(tabInfo.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, contentAsJson[DI_CONSTANTS.FILE_LOAD_TIME]);
               this.setTabContent(tabInfo.idSeqNr, contentAsJson[DI_CONSTANTS.FILE_BODY]);
-              this.changeFileStatus(tabInfo.idSeqNr, false);
+              this.setSavedContent(tabInfo.idSeqNr, contentAsJson[DI_CONSTANTS.FILE_BODY]);
               this.tabs.val(tabInfo.index + '');
               this.globalComponentsService.loader.close();
               resolve(tabInfo.idSeqNr);
@@ -659,6 +666,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
           data.body = contentAsJson[DI_CONSTANTS.FILE_BODY];
           const newFile = this.createNewFileInner(data);
           this.setTabContentAttr(newFile.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, contentAsJson[DI_CONSTANTS.FILE_LOAD_TIME]);
+          this.setSavedContent(newFile.idSeqNr, data.body);
           this.gotoToLineIfNeeded(data, newFile.idSeqNr);
           this.globalComponentsService.loader.close();
           resolve(data.idSeqNr);
@@ -703,7 +711,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
     attrs[ID_SEQ_NR] = data.idSeqNr;
     attrs[RELATIVE_PATH] = data.relativePath;
 
-    return '<div ' + StorageFilesEditorComponent.obj2Array(attrs) + '>' + data.body + '</div>';
+    return '<div ' + StorageFilesEditorComponent.obj2Array(attrs) + '></div>';
   }
 
   closeTabInnerInner(idSeqNr: number) {
@@ -712,6 +720,7 @@ export class StorageFilesEditorComponent implements AfterViewInit {
     // destroying tooltip
     jqwidgets.createInstance($('#' + TITLE_ID + idSeqNr), 'jqxTooltip').destroy();
     // destroying ace
+    this.savedContents.delete(String(idSeqNr));
     ace.edit(TABS_CONTENT + idSeqNr).destroy();
     // removing tab
     this.tabs.removeAt(this.resolveTabByRelativePath(relativePath));
@@ -796,16 +805,29 @@ export class StorageFilesEditorComponent implements AfterViewInit {
     aceEditor.setOptions({
       fontSize: this.fontSize + 'pt',
       autoScrollEditorIntoView: true,
+      mergeUndoDeltas: false,
       theme: this.getAceTheme(),
       mode: 'ace/mode/javascript',
       readOnly: !this.hasWritePermission
     });
 
+    aceEditor.session.setValue(data.body ?? '');
     aceEditor.$blockScrolling = Infinity;
     aceEditor.resize();
 
-    aceEditor.on("change", (event) => {
-      this.changeFileStatus(data.idSeqNr, true);
+    let changeQueued = false;
+    aceEditor.on('change', () => {
+      if (changeQueued) {
+        return;
+      }
+      changeQueued = true;
+      // A single undo or redo can emit more than one document delta.
+      queueMicrotask(() => {
+        changeQueued = false;
+        if (aceEditor.container.isConnected) {
+          this.updateChangeStatus(data.idSeqNr);
+        }
+      });
     });
   }
 
@@ -894,6 +916,18 @@ export class StorageFilesEditorComponent implements AfterViewInit {
     this.tabStateService.save(tabs2Save);
   }
 
+  private restoreSavedContent(idSeqNr: number, relativePath: string) {
+    this.filePersistence.loadFile(relativePath).subscribe({
+      next: response => {
+        if (response instanceof HttpResponse && !this.savedContents.has(String(idSeqNr)) &&
+            this.getTabContentAttr(idSeqNr, RELATIVE_PATH) === relativePath) {
+          this.setSavedContent(idSeqNr, response.body[DI_CONSTANTS.FILE_BODY]);
+        }
+      },
+      error: err => console.warn(`Could not load saved content for restored draft [${relativePath}]`, err)
+    });
+  }
+
   loadTabsFromLocalStorage() {
     let loadedTabs = this.tabStateService.load();
     let activeTab;
@@ -921,8 +955,9 @@ export class StorageFilesEditorComponent implements AfterViewInit {
                 label: UtilsService.resolveFileName(item[RELATIVE_PATH]),
                 body: item[TABS_CONTENT]
               });
-              this.changeFileStatus(newFile.idSeqNr, true);
               this.setTabContentAttr(newFile.idSeqNr, DI_CONSTANTS.FILE_LOAD_TIME, item[DI_CONSTANTS.FILE_LOAD_TIME]);
+              this.updateChangeStatus(newFile.idSeqNr);
+              this.restoreSavedContent(newFile.idSeqNr, item[RELATIVE_PATH]);
               return Promise.resolve();
             }
 

@@ -1,29 +1,9 @@
-<jqxSplitter
-  #horizontalSplitter
-  width="100%"
-  [height]="'100%'"
-  [orientation]="'horizontal'"
-  [panels]="[{ size: '65%', collapsible: false, min: 100 }, { size: '35%' }]"
-  (onResize)="onHorizontalResized()"
-  (onCollapsed)="onHorizontalCollapsed()"
-  (onExpanded)="onHorizontalExpanded()"
->
-
-  <div>
-    <jqxSplitter
-      #verticalSplitter
-      width="100%"
-      height="100%"
-      [orientation]="'vertical'"
-      [panels]="[{ size: '20%' }, { size: '80%' }]"
-      (onResize)="onVerticalResized()"
-      (onCollapsed)="onVerticalCollapsed()"
-      (onExpanded)="onVerticalResized()"
-    >
-      <div class="app-storage-files-explorer"></div>
-      <div class="app-storage-files-editor"></div>
-    </jqxSplitter>
-  </div>
-
-  <div class="app-http-requests-builder-and-tester"></div>
-</jqxSplitter>
+<nexl-split-pane #httpSplit [storageKey]="horizontalKey" [initialSize]="65" [stacked]="true" [firstMin]="100"
+                 paneLabel="HTTP panel" (paneResize)="httpResized($event)">
+  <nexl-split-pane splitFirst [storageKey]="verticalKey" [initialSize]="20" [collapseFirst]="true"
+                   paneLabel="storage explorer" (paneResize)="editorResized()">
+    <div splitFirst class="app-storage-files-explorer"></div>
+    <div splitSecond class="app-storage-files-editor"></div>
+  </nexl-split-pane>
+  <div splitSecond class="app-http-requests-builder-and-tester"></div>
+</nexl-split-pane>

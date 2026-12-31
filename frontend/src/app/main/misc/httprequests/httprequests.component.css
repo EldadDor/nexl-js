@@ -1,4 +1,15 @@
 .container { margin-top: 3px; }
-.item { margin-top: 7px; }
-.item label { width: 100px; display: inline-block; }
-.item span { font-weight: bold; }
+
+.request-examples {
+  display: block;
+  height: 400px;
+  overflow: auto;
+}
+
+.request-examples textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--color-editor-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+}

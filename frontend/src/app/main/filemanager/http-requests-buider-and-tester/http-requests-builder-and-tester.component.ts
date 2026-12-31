@@ -1,9 +1,7 @@
-import {AfterViewInit, Component, ElementRef, ViewChild} from '@angular/core';
+import {afterNextRender, AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, Injector, signal, ViewChild} from '@angular/core';
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
 import {GlobalComponentsService} from "../../services/global-components.service";
 import {HttpRequestService} from "../../services/http.requests.service";
-import {jqxExpanderComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxexpander";
-import {jqxButtonComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxbuttons";
 import {ArgsComponent} from "./args/args.component";
 import {environment} from '../../../../environments/environment';
 import {
@@ -14,18 +12,15 @@ import {
   OPEN_URL_WARNING_MESSAGE,
   PRETTIFY_BUTTON_STATE
 } from "../../services/localstorage.service";
-import {jqxToggleButtonComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxtogglebutton";
 import {jqxComboBoxComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxcombobox";
-import {jqxSplitterComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxsplitter";
-import {jqxListBoxComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxlistbox";
 import {AppearanceService} from "../../services/appearance.service";
 import {UtilsService} from "../../services/utils.service";
 import $ from 'jquery';
 
-const EXPRESSION_SPLITTER_DEF_VALUE = [
-  {size: '55%', min: 400, collapsible: false},
-  {size: '45%', min: 200}
-];
+interface ExecutionHistoryItem {
+  icon: string;
+  message: string;
+}
 
 @Component({standalone: false, 
   selector: '.app-http-requests-builder-and-tester',
@@ -35,20 +30,13 @@ const EXPRESSION_SPLITTER_DEF_VALUE = [
 })
 export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
   @ViewChild('nexlExpression') nexlExpression: jqxComboBoxComponent;
-  @ViewChild('outputArea') outputArea: jqxExpanderComponent;
-  @ViewChild('expressionArea') expressionArea: jqxExpanderComponent;
-
-  @ViewChild('evalButton') evalButton: jqxButtonComponent;
-  @ViewChild('argsButton') argsButton: jqxButtonComponent;
-
   @ViewChild('argsWindow') argsWindow: ArgsComponent;
-  @ViewChild('template') template: ElementRef;
-
-  @ViewChild('prettifyButton') prettifyButton: jqxToggleButtonComponent;
-
-  @ViewChild('expressionSplitter') expressionSplitter: jqxSplitterComponent;
-
-  @ViewChild('executionHistoryListBox') executionHistoryListBox: jqxListBoxComponent;
+  @ViewChild('historyList', {read: ElementRef}) private historyList: ElementRef<HTMLElement>;
+  private readonly injector = inject(Injector);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  readonly splitterKey = EXPRESSION_SPLITTER_VERTICAL;
+  readonly executionHistory = signal<ExecutionHistoryItem[]>([]);
+  readonly selectedHistoryItem = signal<ExecutionHistoryItem | undefined>(undefined);
 
   nexlExpressions: any = {};
   nexlArgs = {};
@@ -57,7 +45,7 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
 
   output: string = '';
   originalOutput: string = '';
-  isPrettify: boolean = true; // jqxToggleButton has a certain problem with its state, so storing its state externally
+  isPrettify = LocalStorageService.loadObj(PRETTIFY_BUTTON_STATE, true);
 
   url: string = '';
   urlEncoded: string = '';
@@ -66,7 +54,6 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
   relativePath: string = '';
 
   tabsInfo: any = {};
-  executionHistorySrc: any[] = [];
 
   constructor(private messageService: MessageService, private globalComponentsService: GlobalComponentsService, private http: HttpRequestService) {
     this.nexlExpressions = LocalStorageService.loadObj(EXPRESSIONS, {});
@@ -198,9 +185,9 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
     this.relativePath = relativePath;
     const value = this.nexlExpressions[this.relativePath] || '';
     this.source = value === '' ? this.REFRESHGING : [value];
+    this.changeDetector.markForCheck();
     setTimeout(() => {
       this.setNexlExpression(value);
-      this.nexlExpression.disabled(false);
       this.updateUrl();
     }, 100);
     this.messageService.sendMessage(MESSAGE_TYPE.SET_ARGS, this.nexlArgs[this.relativePath] || []);
@@ -215,53 +202,30 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
     this.updateComponentsState();
   }
 
-  addExecutionHistoryItemInnerInner(icon: string, msg: string) {
-    msg = (msg || '').replace('\n', ' ');
-    this.executionHistoryListBox.addItem({
-      html: `<div style=\'height: 20px; float: left;\'><img width=\'16\' height=\'16\' style=\'float: left; margin-top: 2px; margin-right: 5px;\' src=\'./nexl/site/icons/${icon}\'/><span>${msg}</span></div>`
-    });
-  }
-
-  addExecutionHistoryItemInner(relativePath: string, httpStatus: number, msg: string) {
-    const items = this.executionHistoryListBox.getItems();
-
-    const maxItemsCount = AppearanceService.load()['max-execution-history-items'];
-    if (items.length >= maxItemsCount) {
-      this.executionHistoryListBox.removeAt(0);
-    }
-
-    const date = COMMON_UTILS.formatDateAndTime();
-
-    if (httpStatus >= 200 && httpStatus < 300) {
-      if (msg.length < 30) {
-        this.addExecutionHistoryItemInnerInner('ok.png', `| ${date} | [${relativePath}] -> ${msg}`);
-      } else {
-        this.addExecutionHistoryItemInnerInner('ok.png', `| ${date} | [${relativePath}] -> ${msg.substr(0, 30)}...`);
-      }
-      return;
-    }
-
-    if (httpStatus === 555) {
-      this.addExecutionHistoryItemInnerInner('prohibit.png', `| ${date} | [${relativePath}] -> Got undefined value`);
-      return;
-    }
-
-    if (httpStatus === 556) {
-      this.addExecutionHistoryItemInnerInner('prohibit.png', `| ${date} | [${relativePath}] -> Got null value`);
-      return;
-    }
-
-    this.addExecutionHistoryItemInnerInner('remove.png', `| ${date} | [${relativePath}] -> ${msg}`);
-  }
-
   addExecutionHistoryItem(relativePath: string, httpStatus: number, msg: string) {
-    this.addExecutionHistoryItemInner(this.relativePath, httpStatus, msg);
-
-    setTimeout(_ => {
-      const lastItem = this.executionHistoryListBox.getItem(this.executionHistoryListBox.getItems().length - 1);
-      this.executionHistoryListBox.selectItem(lastItem);
-      this.executionHistoryListBox.ensureVisible(lastItem.element);
-    }, 100);
+    const success = httpStatus >= 200 && httpStatus < 300;
+    const icon = success ? 'ok.png' : httpStatus === 555 || httpStatus === 556 ? 'prohibit.png' : 'remove.png';
+    let result = msg ?? '';
+    if (httpStatus === 555) {
+      result = 'Got undefined value';
+    } else if (httpStatus === 556) {
+      result = 'Got null value';
+    } else if (success && result.length >= 30) {
+      result = `${result.slice(0, 30)}...`;
+    }
+    const item: ExecutionHistoryItem = {
+      icon,
+      message: `| ${COMMON_UTILS.formatDateAndTime()} | [${relativePath}] -> ${result.replace('\n', ' ')}`
+    };
+    const maxItemsCount = AppearanceService.load()['max-execution-history-items'];
+    this.executionHistory.update(items => [...(items.length >= maxItemsCount ? items.slice(1) : items), item]);
+    this.selectedHistoryItem.set(item);
+    afterNextRender({
+      mixedReadWrite: () => {
+        const list = this.historyList.nativeElement;
+        list.scrollTop = list.scrollHeight;
+      }
+    }, {injector: this.injector});
   }
 
   eval() {
@@ -351,23 +315,16 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
   }
 
   private updateComponentsState() {
-    let isDisabled = this.isDisabled();
-    this.outputArea.disabled(isDisabled);
-    this.expressionArea.disabled(isDisabled);
-    this.nexlExpression.disabled(isDisabled);
-    this.evalButton.disabled(isDisabled);
-    this.argsButton.disabled(isDisabled);
-
-    this.prettifyButton.disabled(this.isDisabled());
-
+    this.nexlExpression.disabled(this.isDisabled());
     this.updateUrl();
   }
 
-  private isDisabled() {
+  isDisabled() {
     return !this.hasReadPermission || this.tabsCount < 1;
   }
 
   updateUrl() {
+    this.changeDetector.markForCheck();
     if (this.isDisabled()) {
       this.url = '';
       this.urlEncoded = '';
@@ -428,17 +385,10 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    // loading state of prettify button
-    this.isPrettify = LocalStorageService.loadObj(PRETTIFY_BUTTON_STATE, true);
-    this.prettifyButton.toggled(!this.isPrettify);
-
-    //
     this.getNexlExpressionNativeElement().on('input', () => {
       this.nexlExpressions[this.relativePath] = this.getNexlExpression();
       this.updateUrl();
     });
-
-    this.loadSplitter();
   }
 
   onUrlClickWhenNewFile() {
@@ -492,33 +442,9 @@ export class HttpRequestsBuilderAndTesterComponent implements AfterViewInit {
 
   onPrettify() {
     this.isPrettify = !this.isPrettify;
-    this.prettifyButton.toggled(this.isPrettify);
     LocalStorageService.storeObj(PRETTIFY_BUTTON_STATE, this.isPrettify);
 
     this.output = this.prettifyIfNeeded();
-  }
-
-  loadSplitter() {
-    this.expressionSplitter.panels(LocalStorageService.loadObj(EXPRESSION_SPLITTER_VERTICAL, EXPRESSION_SPLITTER_DEF_VALUE));
-  }
-
-  saveSplitter() {
-    LocalStorageService.storeObj(EXPRESSION_SPLITTER_VERTICAL, this.expressionSplitter.panels());
-  }
-
-  onSplitterResized() {
-    this.saveSplitter();
-  }
-
-  onSplitterCollapsed() {
-    this.saveSplitter();
-  }
-
-  onSplitterExpanded() {
-    this.saveSplitter();
-  }
-
-  executionHistoryItemSelected(event: any) {
   }
 
   private resolveCurrentArgs() {

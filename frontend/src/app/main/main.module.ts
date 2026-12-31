@@ -1,12 +1,13 @@
 import {NgModule} from "@angular/core";
 import {HTTP_INTERCEPTORS, HttpClientModule} from "@angular/common/http";
+import {MatButtonModule} from '@angular/material/button';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatListModule} from '@angular/material/list';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
-import {jqxMenuComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxmenu';
-import {jqxNavigationBarComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxnavigationbar';
 import {jqxTreeComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxtree';
-import {jqxExpanderComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxexpander';
 import {jqxTabsComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxtabs';
-import {jqxSplitterComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxsplitter';
 import {jqxComboBoxComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxcombobox';
 import {jqxButtonComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxbuttons';
 import {jqxTooltipComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxtooltip';
@@ -20,7 +21,6 @@ import {jqxNumberInputComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jq
 import {jqxValidatorComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxvalidator';
 import {jqxCheckBoxComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxcheckbox';
 import {jqxPasswordInputComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxpasswordinput';
-import {jqxListBoxComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxlistbox';
 
 
 import {HeaderComponent} from './header/header.component';
@@ -29,6 +29,7 @@ import {MainMenuComponent} from './header/main-menu/main-menu.component';
 import {AuthMenuComponent} from './header/auth-menu/auth-menu.component';
 
 import {ContentComponent} from './filemanager/content.component';
+import {SplitPaneComponent} from './filemanager/split-pane/split-pane.component';
 
 import {MainComponent} from "./main.component";
 import {BrowserModule} from '@angular/platform-browser';
@@ -54,9 +55,7 @@ import {ConfirmBoxComponent} from "./misc/confirmbox/confirmbox.component";
 import {LocalStorageService} from "./services/localstorage.service";
 import {AppearanceComponent} from "./settingsdialogs/appearance/appearance.component";
 import {AuthHttpInterceptor} from "./services/auth.http.interceptor";
-import {jqxPanelComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxpanel";
 import {MessageBoxComponent} from "./misc/messagebox/messagebox.component";
-import {jqxToggleButtonComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxtogglebutton";
 import {AboutComponent} from "./misc/about/about.component";
 import {FindFileComponent} from "./misc/findfile/findfile.component";
 import {UsersComponent} from "./settingsdialogs/users/users.component";
@@ -120,12 +119,14 @@ import {ServiceSearchComponent} from "./tools/service-search/service-search.comp
     BrowserModule,
     FormsModule,
     MainMenuComponent,
-    jqxMenuComponent,
-    jqxNavigationBarComponent,
+    MatButtonModule,
+    MatExpansionModule,
+    MatListModule,
+    MatMenuModule,
+    MatTooltipModule,
+    SplitPaneComponent,
     jqxTreeComponent,
-    jqxExpanderComponent,
     jqxTabsComponent,
-    jqxSplitterComponent,
     jqxComboBoxComponent,
     jqxButtonComponent,
     jqxTooltipComponent,
@@ -138,10 +139,7 @@ import {ServiceSearchComponent} from "./tools/service-search/service-search.comp
     jqxNumberInputComponent,
     jqxValidatorComponent,
     jqxCheckBoxComponent,
-    jqxPasswordInputComponent,
-    jqxListBoxComponent,
-    jqxPanelComponent,
-    jqxToggleButtonComponent
+    jqxPasswordInputComponent
   ],
 
   providers: [

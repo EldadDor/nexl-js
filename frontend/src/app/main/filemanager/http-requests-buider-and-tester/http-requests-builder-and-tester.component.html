@@ -1,160 +1,67 @@
-<div style="width:100%; height:100%;">
-  <jqxSplitter [width]="'100%'"
-               [height]="'100%'"
-               (onResize)="onSplitterResized()"
-               (onCollapsed)="onSplitterCollapsed()"
-               (onExpanded)="onSplitterExpanded()"
-               #expressionSplitter
-  >
-    <div>
-      <jqxExpander
-        [height]="85"
-        [showArrow]="false"
-        [toggleMode]="'none'"
-        #expressionArea
-        [disabled]="true"
-      >
-
-        <div style="text-align: center; font-size: 14px; width: 100%;">HTTP requests builder and tester</div>
-
-        <div class="nexl-expressions-container">
-          <div>
-            <div class="nexl-expression-label">nexl expression</div>
-
-            <div style="width:calc(100% - 245px); height:25px;float: left;">
-              <jqxComboBox
-                #nexlExpression
-                [width]="'100%'"
-                [height]="25"
-                (keypress)="onKeyPress($event)"
-                (onOpen)="nexlExpreessionOnOpen($event)"
-                [disabled]="true"
-                [source]="source"
-                [searchMode]="'none'"
-                (onSelect)="onSelect()"
-                (onChange)="onChange()"
-              >
-              </jqxComboBox>
-            </div>
-
-            <div class="nexl-expression-buttons" style="margin-left:4px;">
-              <jqxTooltip
-                [position]="'bottom-left'"
-                [content]="'<p style=\'text-align: left;\'>Test HTTP request ( F9 )</p>'"
-                [closeOnClick]="false"
-                [autoHide]="true"
-                [autoHideDelay]="999999999"
-                [animationShowDelay]="400"
-                [showDelay]="600"
-                [trigger]="'hover'"
-              >
-                <jqxButton
-                  #evalButton
-                  [width]='60'
-                  [height]='27'
-                  class="nexl-expression-buttons"
-                  [imgSrc]='"./nexl/site/icons/play.png"'
-                  (onClick)="eval()"
-                  [disabled]="true"
-                >
-                </jqxButton>
-              </jqxTooltip>
-            </div>
-
-            <div class="nexl-expression-buttons">
-              <jqxTooltip
-                [position]="'bottom-left'"
-                [content]="'<p style=\'text-align: left;\'>Arguments ( F8 )</p>'"
-                [closeOnClick]="false"
-                [autoHide]="true"
-                [autoHideDelay]="999999999"
-                [animationShowDelay]="400"
-                [showDelay]="600"
-                [trigger]="'hover'"
-              >
-                <jqxButton
-                  #argsButton
-                  [width]='60'
-                  [height]='27'
-                  class="nexl-expression-buttons"
-                  [imgSrc]='"./nexl/site/icons/cmd-line.png"'
-                  (onClick)="args()"
-                  [disabled]="true"
-                >
-                </jqxButton>
-              </jqxTooltip>
-            </div>
-
-          </div>
-          <div class="nexl-url-container">
-            <div class="nexl-url-label">
-              <jqxTooltip
-                [position]="'bottom-left'"
-                [content]="'<p style=\'text-align: left;\'>Automatically generated HTTP request URL based on currently opened JavaScript file name, expression and arguments ( if provided ).</p>'"
-                [closeOnClick]="false"
-                [autoHide]="true"
-                [autoHideDelay]="999999999"
-                [animationShowDelay]="400"
-                [showDelay]="600"
-                [trigger]="'hover'"
-              >
-                URL
-              </jqxTooltip>
-            </div>
-            <div>
-              <a href="#" class="jqx-widget" (click)="onUrlClick()" target="_blank">{{ url }}</a>
-            </div>
-          </div>
+<nexl-split-pane [storageKey]="splitterKey" [initialSize]="55" [firstMin]="400" [secondMin]="200"
+                 paneLabel="HTTP request history">
+  <div splitFirst class="request-pane">
+    <section class="request-controls" aria-labelledby="request-title">
+      <h2 id="request-title" class="pane-title">HTTP requests builder and tester</h2>
+      <div class="expression-row">
+        <span id="expression-label">nexl expression</span>
+        <div class="expression-input" role="group" aria-labelledby="expression-label">
+          <jqxComboBox
+            #nexlExpression
+            [width]="'100%'"
+            [height]="25"
+            [disabled]="true"
+            [source]="source"
+            [searchMode]="'none'"
+            (keypress)="onKeyPress($event)"
+            (onOpen)="nexlExpreessionOnOpen($event)"
+            (onSelect)="onSelect()"
+            (onChange)="onChange()"
+          ></jqxComboBox>
         </div>
-      </jqxExpander>
-      <jqxExpander
-        height="100%"
-        [showArrow]="false"
-        [toggleMode]="'none'"
-        [disabled]="true"
-        #outputArea
-      >
+        <button mat-button type="button" [disabled]="isDisabled()" (click)="eval()"
+                matTooltip="Test HTTP request (F9)" aria-label="Test HTTP request (F9)">
+          <img src="./nexl/site/icons/play.png" width="16" height="16" alt="">
+        </button>
+        <button mat-button type="button" [disabled]="isDisabled()" (click)="args()"
+                matTooltip="Arguments (F8)" aria-label="Arguments (F8)">
+          <img src="./nexl/site/icons/cmd-line.png" width="16" height="16" alt="">
+        </button>
+      </div>
+      <div class="expression-row url-row">
+        <span matTooltip="HTTP request URL for the current file, expression and arguments">URL</span>
+        @if (url) {
+          <a href="#" (click)="onUrlClick()">{{ url }}</a>
+        }
+      </div>
+    </section>
 
-        <div>
-          <div style="float: left; position: relative; top: 3px;">Output |</div>
-          <jqxToggleButton
-            #prettifyButton
-            (onClick)="onPrettify()"
-            [toggled]="true"
-            title="Prettifies JavaScript arrays and objects in output area"
-          >
-            Prettify
-          </jqxToggleButton>
-        </div>
-        <div>
-          <textarea readonly class="output-textarea">{{output}}</textarea>
-        </div>
-      </jqxExpander>
-    </div>
-    <div>
-      <jqxExpander
-        [height]="'100%'"
-        [showArrow]="false"
-        [toggleMode]="'none'"
-        #executionHistory
-      >
+    <section class="output-pane" aria-labelledby="output-title">
+      <div class="output-heading">
+        <h2 id="output-title" class="pane-title">Output</h2>
+        <button mat-button type="button" [disabled]="isDisabled()" [attr.aria-pressed]="isPrettify"
+                (click)="onPrettify()" matTooltip="Format JavaScript arrays and objects in the output">
+          Prettify
+        </button>
+      </div>
+      <textarea class="output-textarea" readonly aria-labelledby="output-title"
+                [disabled]="isDisabled()" [value]="output"></textarea>
+    </section>
+  </div>
 
-        <div style="text-align: center; font-size: 14px; width: 100%;">HTTP requests execution history</div>
-
-        <div>
-          <jqxListBox #executionHistoryListBox
-                      [source]="executionHistorySrc"
-                      [width]="'calc( 100% - 3px )'"
-                      [height]="'calc( 100% - 3px )'"
-                      (onSelect)="executionHistoryItemSelected($event)"
-          >
-          </jqxListBox>
-        </div>
-
-      </jqxExpander>
-
-    </div>
-  </jqxSplitter>
-</div>
+  <section splitSecond class="history-pane" aria-labelledby="history-title">
+    <h2 id="history-title" class="pane-title">HTTP requests execution history</h2>
+    <mat-selection-list #historyList class="nexl-execution-history" [multiple]="false" aria-labelledby="history-title">
+      @for (item of executionHistory(); track item) {
+        <mat-list-option [selected]="item === selectedHistoryItem()" (selectedChange)="$event && selectedHistoryItem.set(item)">
+          <span class="history-entry" [title]="item.message">
+            <img [src]="'./nexl/site/icons/' + item.icon" width="16" height="16" alt="">
+            <span>{{ item.message }}</span>
+          </span>
+        </mat-list-option>
+      }
+    </mat-selection-list>
+  </section>
+</nexl-split-pane>
 
 <app-args-window #argsWindow></app-args-window>

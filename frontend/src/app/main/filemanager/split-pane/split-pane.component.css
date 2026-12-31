@@ -1,0 +1,65 @@
+:host {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+:host(.stacked) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gutter {
+  position: relative;
+  background: var(--color-border);
+}
+
+.resize-handle {
+  position: absolute;
+  inset: 0;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+:host(.stacked) .resize-handle {
+  cursor: row-resize;
+}
+
+.resize-handle[aria-disabled="true"] {
+  cursor: default;
+}
+
+.resize-handle:not([aria-disabled="true"]):hover,
+.resize-handle:focus-visible {
+  background: var(--color-accent);
+}
+
+.collapse-button {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius);
+  background: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+:host(.stacked) .collapse-button {
+  width: 24px;
+  height: 100%;
+}
+
+.collapse-button:hover,
+.collapse-button:focus-visible {
+  background: var(--color-accent);
+}

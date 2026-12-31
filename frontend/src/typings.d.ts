@@ -18,7 +18,7 @@ declare var COMMON_UTILS: any;
 declare var DI_CONSTANTS: any;
 declare var FIND_IN_FILES: any;
 declare var CodeMirror: any;
-declare var jsBeautify: (content: string, opts?: any) => {};
+declare var jsBeautify: (content: string, opts?: any) => string;
 declare var jqwidgets: {
   createInstance: (host: any, widgetName: string, options?: any) => any;
 };

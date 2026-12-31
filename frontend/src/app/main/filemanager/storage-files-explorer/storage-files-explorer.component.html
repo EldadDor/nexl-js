@@ -1,82 +1,59 @@
-<jqxExpander
-  #expander
-  width="100%"
-  height="100%"
-  [showArrow]="false"
-  [toggleMode]="'none'"
-  [disabled]="true"
->
-  <div>
-    <jqxTooltip
-      style="float: left;"
-      #readOnlyFilesToolTip
-      [content]="'Read only files'"
-      [position]="'bottom-right'"
-      [closeOnClick]="false"
-      [autoHide]="true"
-      [autoHideDelay]="999999999"
-      [animationShowDelay]="400"
-      [showDelay]="600"
-      [trigger]="'hover'"
-      [height]="25"
-    >
-      <img src='./nexl/site/icons/lock.png'
-           [style.display]="hasReadPermission === true && hasWritePermission !== true ? 'inline' : 'none'"
-           class="icon-in-header"/>
-    </jqxTooltip>
-
-    <div style="float: left; position: relative; top: 4px; left: 10px;">Storage explorer</div>
+<section class="explorer-pane" aria-labelledby="explorer-title">
+  <header class="explorer-heading">
+    @if (hasReadPermission && !hasWritePermission) {
+      <img src="./nexl/site/icons/lock.png" width="16" height="16" alt="Read only files"
+           matTooltip="Read only files">
+    }
+    <h2 id="explorer-title">Storage explorer</h2>
+  </header>
+  <div class="explorer-content" [inert]="!treeReady()" [matContextMenuTriggerFor]="explorerMenu"
+       [matContextMenuTriggerDisabled]="!treeReady()">
+    <div class="explorer-tree" (contextmenu)="selectContextItem($event)">
+      <jqxTree
+        #tree
+        (onInitialized)="init()"
+        width="100%"
+        height="100%"
+        [source]="treeSource"
+        [auto-create]="false"
+      ></jqxTree>
+    </div>
   </div>
-  <div style="overflow: hidden;">
-    <jqxTree
-      #tree
-      (onInitialized)="init()"
-      width="100%"
-      height="100%"
-      [source]="treeSource"
-      [auto-create]="false"
-    ></jqxTree>
+</section>
 
-    <jqxMenu #popupMenu [width]="150" [height]="242" [autoOpenPopup]="false"
-             [mode]="'popup'">
-      <ul>
-        <li (click)="newDir()" id="popup-new-dir">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/add-dir.png'/><span>New Dir</span>
-        </li>
-        <li (click)="newFile()" id="popup-new-file">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/add-file.png'/><span>New File</span>
-        </li>
-        <li (click)="renameItem()" id="popup-rename-item">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/rename.png'/><span>Rename</span>
-        </li>
-        <li (click)="deleteItem()" id="popup-delete-item">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/remove.png'/><span>Delete</span>
-        </li>
-        <li (click)="makeACopy()" id="popup-make-a-copy">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/make-a-copy.png'/><span>Duplicate file</span>
-        </li>
-        <li (click)="findInFilesFromHere()" id="find-in-files-from-here">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/find-in-text.png'/><span>Find in files</span>
-        </li>
-        <li (click)="addWebHook()" id="popup-add-web-hook">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/webhook.png'/><span>Add a Webhook</span>
-        </li>
-        <li (click)="copyRelativePath()" id="popup-copy-relative-path">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/clipboard.png'/><span>Copy path</span>
-        </li>
-        <li (click)="openHttpRequestsWindow()" id="popup-http-requests">
-          <img style='float: left; margin-right: 5px;'
-               src='./nexl/site/icons/globe.png'/><span>HTTP requests</span>
-        </li>
-      </ul>
-    </jqxMenu>
-  </div>
-</jqxExpander>
+<mat-menu #explorerMenu="matMenu" class="nexl-popup-menu" aria-label="Storage explorer actions">
+  <button mat-menu-item type="button" [disabled]="!hasWritePermission" (click)="newDir()">
+    <img src="./nexl/site/icons/add-dir.png" width="16" height="16" alt=""> New Dir
+  </button>
+  <button mat-menu-item type="button" [disabled]="!hasWritePermission" (click)="newFile()">
+    <img src="./nexl/site/icons/add-file.png" width="16" height="16" alt=""> New File
+  </button>
+  <button mat-menu-item type="button" [disabled]="!hasWritePermission || !rightClickSelectedElement"
+          (click)="renameItem()">
+    <img src="./nexl/site/icons/rename.png" width="16" height="16" alt=""> Rename
+  </button>
+  <button mat-menu-item type="button" [disabled]="!hasWritePermission || !rightClickSelectedElement"
+          (click)="deleteItem()">
+    <img src="./nexl/site/icons/remove.png" width="16" height="16" alt=""> Delete
+  </button>
+  <button mat-menu-item type="button"
+          [disabled]="!hasWritePermission || !rightClickSelectedElement || rightClickSelectedElement.value.isDir"
+          (click)="makeACopy()">
+    <img src="./nexl/site/icons/make-a-copy.png" width="16" height="16" alt=""> Duplicate file
+  </button>
+  <button mat-menu-item type="button"
+          [disabled]="!hasReadPermission || (rightClickSelectedElement && !rightClickSelectedElement.value.isDir)"
+          (click)="findInFilesFromHere()">
+    <img src="./nexl/site/icons/find-in-text.png" width="16" height="16" alt=""> Find in files
+  </button>
+  <button mat-menu-item type="button" [disabled]="!isAdmin" (click)="addWebHook()">
+    <img src="./nexl/site/icons/webhook.png" width="16" height="16" alt=""> Add a Webhook
+  </button>
+  <button mat-menu-item type="button" [disabled]="!hasReadPermission || !rightClickSelectedElement"
+          (click)="copyRelativePath()">
+    <img src="./nexl/site/icons/clipboard.png" width="16" height="16" alt=""> Copy path
+  </button>
+  <button mat-menu-item type="button" [disabled]="!hasReadPermission" (click)="openHttpRequestsWindow()">
+    <img src="./nexl/site/icons/globe.png" width="16" height="16" alt=""> HTTP requests
+  </button>
+</mat-menu>

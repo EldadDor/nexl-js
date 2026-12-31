@@ -1,5 +1,34 @@
-.icon-in-header {
-  position: relative;
-  top: 3px;
-  left: 4px;
+.explorer-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.explorer-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--color-bg-secondary);
+}
+
+.explorer-heading h2 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+}
+
+.explorer-content {
+  flex: 1;
+  min-height: 0;
+}
+
+.explorer-tree {
+  height: 100%;
+  overflow: hidden;
+}
+
+button[mat-menu-item] img {
+  margin-inline-end: var(--spacing-xs);
+  vertical-align: middle;
 }

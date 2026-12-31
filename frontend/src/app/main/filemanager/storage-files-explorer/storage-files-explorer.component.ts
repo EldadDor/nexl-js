@@ -1,9 +1,7 @@
-import {AfterViewInit, Component, ViewChild} from "@angular/core";
-import {jqxMenuComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxmenu';
+import {AfterViewInit, ChangeDetectorRef, Component, inject, signal, ViewChild} from "@angular/core";
 import {jqxTreeComponent} from 'jqwidgets-scripts/jqwidgets-ts/angular_jqxtree';
 import $ from 'jquery';
 import {MESSAGE_TYPE, MessageService} from "../../services/message.service";
-import {jqxExpanderComponent} from "jqwidgets-scripts/jqwidgets-ts/angular_jqxexpander";
 import {GlobalComponentsService} from "../../services/global-components.service";
 import {UtilsService} from "../../services/utils.service";
 import {ICONS} from "../../misc/messagebox/messagebox.component";
@@ -20,9 +18,10 @@ const FILE_ICON = UI_CONSTANTS.FILE_ICON;
 })
 export class StorageExplorerComponent implements AfterViewInit {
 
-  @ViewChild('expander') expander: jqxExpanderComponent;
   @ViewChild('tree') tree: jqxTreeComponent;
-  @ViewChild('popupMenu') popupMenu: jqxMenuComponent;
+
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  readonly treeReady = signal(false);
 
   hasReadPermission = false;
   hasWritePermission = false;
@@ -278,37 +277,22 @@ export class StorageExplorerComponent implements AfterViewInit {
   readPermissionChanged(status: any) {
     if (!status.hasReadPermission) {
       this.treeSource = [];
-      this.expander.disabled(true);
+      this.treeReady.set(false);
     } else {
       this.loadTreeItems();
     }
   }
 
-  updatePopupMenu() {
-    this.popupMenu.disable('find-in-files-from-here', !this.hasReadPermission);
-    this.popupMenu.disable('popup-copy-relative-path', !this.hasReadPermission);
-    this.popupMenu.disable('popup-http-requests', !this.hasReadPermission);
-
-    this.popupMenu.disable('popup-make-a-copy', !this.hasWritePermission);
-    this.popupMenu.disable('popup-new-dir', !this.hasWritePermission);
-    this.popupMenu.disable('popup-new-file', !this.hasWritePermission);
-    this.popupMenu.disable('popup-rename-item', !this.hasWritePermission);
-    this.popupMenu.disable('popup-delete-item', !this.hasWritePermission);
-    this.popupMenu.disable('popup-add-web-hook', !this.isAdmin);
-  }
-
   authChanged(status: any) {
-    if (status.hasReadPermission !== this.hasReadPermission) {
-      this.readPermissionChanged(status);
-    }
-
-    // storing new values
+    const readPermissionChanged = status.hasReadPermission !== this.hasReadPermission;
     this.hasWritePermission = status.hasWritePermission;
     this.hasReadPermission = status.hasReadPermission;
     this.isAdmin = status.isAdmin;
 
-    // updating right click popup menu
-    this.updatePopupMenu();
+    if (readPermissionChanged) {
+      this.readPermissionChanged(status);
+    }
+    this.changeDetector.markForCheck();
 
     // notifying if needed
     if (!status.hasReadPermission) {
@@ -321,8 +305,12 @@ export class StorageExplorerComponent implements AfterViewInit {
 
     this.fileActions.loadTreeItems().subscribe(
       (data: any) => {
-        this.expander.disabled(false);
+        if (!this.hasReadPermission) {
+          return;
+        }
         this.treeSource = data;
+        this.treeReady.set(true);
+        this.changeDetector.markForCheck();
 
         // the [this.treeSource = data] assignment doesn't really updates tree instantly, tree still empty, therefore we need a little delay
         setTimeout(
@@ -354,10 +342,6 @@ export class StorageExplorerComponent implements AfterViewInit {
 
 
   init(): void {
-    $(document).on('contextmenu', function (e) {
-      return $(e.target).parents('.jqx-tree').length <= 0;
-    });
-
     const id = this.tree.elementRef.nativeElement.firstElementChild.id;
     $('#' + id).on('mousedown', (event) => {
       const target = $(event.target).parents('li:first')[0];
@@ -367,10 +351,8 @@ export class StorageExplorerComponent implements AfterViewInit {
         this.tree.host.jqxTree("val", undefined);
       }
 
-      if (StorageExplorerComponent.isRightClick(event)) {
-        this.handleRightClick(target, event);
-      } else {
-        this.handleLeftClick(target, event);
+      if (!StorageExplorerComponent.isRightClick(event)) {
+        this.handleLeftClick(target);
       }
 
       return false;
@@ -499,13 +481,6 @@ export class StorageExplorerComponent implements AfterViewInit {
         }
       );
     });
-  }
-
-  private openPopup(event) {
-    let scrollTop = window.scrollY || 0;
-    let scrollLeft = window.scrollX || 0;
-    this.popupMenu.open(event.clientX + 5 + scrollLeft, event.clientY + 5 + scrollTop);
-    return false;
   }
 
   getRightClickDirPath() {
@@ -845,9 +820,7 @@ export class StorageExplorerComponent implements AfterViewInit {
     return result;
   }
 
-  private handleLeftClick(target: any, event: any) {
-    this.popupMenu.close();
-
+  private handleLeftClick(target: HTMLElement | undefined) {
     if (target === undefined) {
       return;
     }
@@ -1056,8 +1029,6 @@ export class StorageExplorerComponent implements AfterViewInit {
     this.tree.createComponent({
       dragEnd: this.onDragEnd
     });
-
-    this.updatePopupMenu();
   }
 
   findInFilesFromHere() {
@@ -1191,29 +1162,12 @@ export class StorageExplorerComponent implements AfterViewInit {
     UtilsService.copy2Clipboard(this.rightClickSelectedElement.value.relativePath);
   }
 
-  private handleRightClick(target: any, event: any) {
-    this.popupMenu.disable('popup-add-web-hook', !this.isAdmin);
-    this.popupMenu.disable('popup-http-requests', !this.hasReadPermission);
-
-    // is right click on empty area ?
-    if (target === undefined) {
-      this.popupMenu.disable('popup-delete-item', true);
-      this.popupMenu.disable('popup-rename-item', true);
-      this.popupMenu.disable('popup-copy-relative-path', true);
-      this.popupMenu.disable('find-in-files-from-here', !this.hasReadPermission);
-      this.popupMenu.disable('popup-make-a-copy', true);
-      this.rightClickSelectedElement = undefined;
-      this.openPopup(event);
-    } else {
-      this.popupMenu.disable('popup-delete-item', !this.hasWritePermission);
-      this.popupMenu.disable('popup-rename-item', !this.hasWritePermission);
+  selectContextItem(event: MouseEvent) {
+    const target = event.target instanceof Element ? event.target.closest('li') : null;
+    this.rightClickSelectedElement = target ? this.tree.getItem(target) : undefined;
+    if (this.rightClickSelectedElement) {
       this.tree.selectItem(target);
-      this.tree.ensureVisible(target.element);
-      this.rightClickSelectedElement = this.tree.getItem(target);
-      this.popupMenu.disable('find-in-files-from-here', this.rightClickSelectedElement.value.isDir !== true);
-      this.popupMenu.disable('popup-make-a-copy', !this.hasWritePermission || this.rightClickSelectedElement.value.isDir === true);
-      this.popupMenu.disable('popup-copy-relative-path', false);
-      this.openPopup(event);
+      this.tree.ensureVisible(target);
     }
   }
 }

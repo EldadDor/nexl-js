@@ -213,14 +213,6 @@
    so both themes look consistent.
    ========================================================================== */
 
-.jqx-splitter-bar {
-  background-color: var(--color-border) !important;
-  transition: background-color 0.15s ease;
-}
-.jqx-splitter-bar:hover {
-  background-color: var(--color-accent) !important;
-}
-
 /* Smooth transitions on key surfaces */
 .jqx-widget,
 .jqx-widget-content,
@@ -260,19 +252,6 @@
   background: var(--color-accent-subtle) !important;
   color: var(--color-text-primary) !important;
   border-color: var(--color-accent) !important;
-}
-
-/* ---- Splitter ---- */
-[data-theme="dark"] .jqx-splitter,
-[data-theme="dark"] .jqx-splitter-panel {
-  background-color: var(--color-bg-secondary) !important;
-  border-color: var(--color-border) !important;
-}
-[data-theme="dark"] .jqx-splitter-bar {
-  background-color: var(--color-border) !important;
-}
-[data-theme="dark"] .jqx-splitter-bar:hover {
-  background-color: var(--color-accent) !important;
 }
 
 /* ---- Tabs ---- */
@@ -338,26 +317,6 @@
   border-bottom: 1px solid var(--color-border) !important;
 }
 
-/* ---- Expander / NavigationBar ---- */
-[data-theme="dark"] .jqx-expander-header,
-[data-theme="dark"] .jqx-navigationbar-item,
-[data-theme="dark"] .jqx-navigationbar-item-content {
-  background: var(--color-bg-surface) !important;
-  color: var(--color-text-primary) !important;
-  border-color: var(--color-border) !important;
-}
-[data-theme="dark"] .jqx-expander-content {
-  background: var(--color-bg-secondary) !important;
-  color: var(--color-text-primary) !important;
-  border-color: var(--color-border) !important;
-}
-[data-theme="dark"] .jqx-expander-content textarea,
-[data-theme="dark"] .output-textarea {
-  background-color: var(--color-bg-secondary) !important;
-  color: var(--color-text-primary) !important;
-  border-color: var(--color-border) !important;
-}
-
 /* ---- Ribbon ---- */
 [data-theme="dark"] .jqx-ribbon-item,
 [data-theme="dark"] .jqx-ribbon-item-content,
@@ -369,20 +328,6 @@
 [data-theme="dark"] .jqx-ribbon-item-selected {
   background: var(--color-bg-primary) !important;
   color: var(--color-accent) !important;
-}
-
-/* ---- Menus ---- */
-[data-theme="dark"] .jqx-menu,
-[data-theme="dark"] .jqx-menu-item,
-[data-theme="dark"] .jqx-menu-item-normal {
-  background-color: var(--color-bg-surface) !important;
-  color: var(--color-text-primary) !important;
-  border-color: var(--color-border) !important;
-}
-[data-theme="dark"] .jqx-menu-item-hover,
-[data-theme="dark"] .jqx-menu-item-selected {
-  background-color: var(--color-bg-hover) !important;
-  color: var(--color-text-primary) !important;
 }
 
 /* ---- Inputs & Combos ---- */
@@ -442,15 +387,13 @@
 }
 
 /* ---- Buttons ---- */
-[data-theme="dark"] .jqx-button,
-[data-theme="dark"] .jqx-togglebutton {
+[data-theme="dark"] .jqx-button {
   background: var(--color-bg-surface) !important;
   color: var(--color-text-primary) !important;
   border-color: var(--color-border) !important;
   transition: var(--transition-fast);
 }
-[data-theme="dark"] .jqx-button:hover,
-[data-theme="dark"] .jqx-togglebutton:hover {
+[data-theme="dark"] .jqx-button:hover {
   background: var(--color-bg-hover) !important;
   border-color: var(--color-accent) !important;
 }
