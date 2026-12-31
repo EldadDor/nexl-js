@@ -21,9 +21,12 @@ Core constraints
 - Prefer implementation approaches that work with the target stack.
 - The nexl-engine lives in the nexl-engine/ folder of this repository. Keep the legacy expression evaluator behavior and its public API (nexlize, handleArgs, etc.) compatible; the jq-style evaluator is a separate, opt-in path.
 - Do not introduce breaking API changes unless explicitly requested.
-- Do not run tests unless explicitly asked.
-- Do not create tests unless explicitly asked.
-- Do not generate Markdown files, documentation files, or general docs unless explicitly asked.
+- Outside active `/aidlc` workflows, do not run or create tests and do not generate Markdown/documentation files unless explicitly asked. During active `/aidlc` workflows, AI-DLC workflow artifacts under `aidlc/` and scope-defined Build and Test verification are permitted and governed by `AGENTS.md` and `aidlc/spaces/default/memory/`.
+
+AI-DLC workflow integration
+- This repository is configured with full AI-DLC (`AGENTS.md`, `.aidlc/`, `aidlc/`, `.github/hooks/aidlc.json`, `.github/agents/aidlc-*.md`, `.github/skills/aidlc*/`).
+- Durable project-specific rules for AI-DLC agents live in `aidlc/spaces/default/memory/project.md` — keep it aligned with this file when conventions change.
+- For this brownfield codebase, prefer `/aidlc refactor` (code/UI cleanup), `/aidlc bugfix` (focused defect repair), `/aidlc express` (lightweight feature add-on), or `/aidlc classic` (structured multi-unit feature) unless full Ideation/Operation ceremony is explicitly requested.
 
 Project scanning expectations
 - Before changing code, inspect the relevant areas thoroughly.
@@ -39,11 +42,11 @@ Project scanning expectations
 - Avoid acting on assumptions when the existing implementation can be inspected directly.
 
 Angular development guidance
-- Follow Angular style guidance with consistent naming and structure. [web:16]
-- Prefer organizing code by feature area when practical, because Angular guidance emphasizes cohesion and maintainability. [web:16]
-- Keep components focused on presentation and UI behavior; move business logic and reusable logic into services or helper layers when appropriate. [web:16]
-- Keep template logic simple; if an expression becomes hard to read or maintain, move that logic into TypeScript. [web:16]
-- Keep lifecycle hooks and constructors simple; delegate substantial work to well-named methods. [web:19]
+- Follow Angular style guidance with consistent naming and structure.
+- Prefer organizing code by feature area when practical, because Angular guidance emphasizes cohesion and maintainability.
+- Keep components focused on presentation and UI behavior; move business logic and reusable logic into services or helper layers when appropriate.
+- Keep template logic simple; if an expression becomes hard to read or maintain, move that logic into TypeScript.
+- Keep lifecycle hooks and constructors simple; delegate substantial work to well-named methods.
 - Reuse existing shared building blocks where it improves consistency.
 - Split large components carefully when it clearly improves readability or maintainability.
 - Avoid unnecessary refactors that only rename/move files without meaningful benefit.
@@ -51,9 +54,9 @@ Angular development guidance
 UI and styling guidance
 - Favor incremental UI improvement over full redesign unless explicitly requested.
 - Aim for a modern, clean, consistent interface with better spacing, hierarchy, states, and readability.
-- Prefer semantic design tokens and CSS custom properties for theme-related styling because they scale well for dark mode and reduce risky styling duplication. [web:22][web:25]
-- Use semantic variable names such as surface, text, border, primary, muted, danger, and accent rather than raw color names. [web:25]
-- Prefer a root-level theme switch approach such as a data attribute or root class for dark mode. [web:22][web:25]
+- Prefer semantic design tokens and CSS custom properties for theme-related styling because they scale well for dark mode and reduce risky styling duplication.
+- Use semantic variable names such as surface, text, border, primary, muted, danger, and accent rather than raw color names.
+- Prefer a root-level theme switch approach such as a data attribute or root class for dark mode.
 - Respect the existing styling approach unless a local refactor is needed for consistency or maintainability.
 - Keep accessibility in mind, especially contrast, focus states, and readable interactive states.
 
@@ -65,7 +68,7 @@ Dark theme guidance
 
 Node.js/backend guidance
 - Preserve separation of concerns between HTTP handling, business logic, and persistence where practical.
-- Prefer clear layers such as route/controller, service, and persistence/repository when the codebase already supports that style or when introducing new backend logic. [web:21]
+- Prefer clear layers such as route/controller, service, and persistence/repository when the codebase already supports that style or when introducing new backend logic.
 - Keep parsing logic, file handling logic, and persistence/versioning logic separate when possible.
 - Avoid spreading data access logic across unrelated files.
 - Handle failure paths carefully, especially around parsing, file operations, and save flows.
@@ -85,9 +88,8 @@ Change discipline
 - Preserve backward compatibility wherever possible.
 
 Output expectations
-- By default, provide the code changes only.
-- Do not create documentation, markdown reports, migration notes, or design docs unless explicitly requested.
-- Do not add or run tests unless explicitly requested.
+- By default, outside active `/aidlc` workflows, provide the code changes only; do not create standalone documentation, markdown reports, migration notes, or design docs, and do not add or run tests unless explicitly requested.
+- During active `/aidlc` workflows, follow the active stage's required artifacts under `aidlc/` and verification steps.
 - Keep explanations concise and practical.
 - When relevant, mention assumptions, risks, or optional follow-up items in plain text within the response rather than creating files.
 
